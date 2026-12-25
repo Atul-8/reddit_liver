@@ -19,7 +19,17 @@ LIB = os.environ.get("SEG_LIB", LIB_DEFAULT)
 
 
 def load_personas():
-    data = json.load(open(LIB, encoding="utf-8"))
+    if not os.path.exists(LIB):
+        fallback = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "references", "persona-sample.json")
+        if os.path.exists(fallback):
+            print(f"[analyze_segments] 找不到 {LIB}，回退内置样例 {fallback}")
+            path = fallback
+        else:
+            raise FileNotFoundError(f"找不到人才库 {LIB}；设 PERSONA_DIR 或用内置 references/persona-sample.json")
+    else:
+        path = LIB
+    data = json.load(open(path, encoding="utf-8"))
     if isinstance(data, dict):
         for k in ("personas", "items", "data"):
             if k in data:

@@ -89,7 +89,7 @@ post JSON
 | Python 3.10+ | 只用标准库（`urllib` / `json` 等），**不需要 pip install** |
 | 嵌入（bge-m3） | **向量化已从「本机显卡依赖」解耦**：本仓库采用**云算力方案**——GPU 机出站隧道 + 云端端口投递（`embed_relay`，见 [TECH-ROUTE §6](docs/TECH-ROUTE.md)），调用方只填 `EMBED_BASE` / `EMBED_KEY`，本机不需要显卡。也可以退回本机 Ollama（`http://127.0.0.1:11434/v1`，`ollama serve` + `ollama pull bge-m3`）。**用户按自身电脑情况二选一** |
 | Chat LLM | OpenAI 兼容 `/chat/completions`：`CHAT_BASE` / `CHAT_KEY` / `CHAT_MODEL`（推荐 DeepSeek 官方 `deepseek-flash`；`CHAT_MAX_TOKENS>=2000`） |
-| 人才库 | **独立仓库** [`persona-library`](https://github.com/Atul-8/persona-library)（Gitee 镜像 `https://gitee.com/waterguy/persona-library`）→ 克隆到 `../persona-library`，`PERSONA_DIR` 指向它的 `references/` |
+| 人才库 | **内置样例随仓库走**：`references/persona-sample.json`（200 人）+ `persona-sample-ai-police.json`（80 警察），开箱即跑；**全量库在独立私有仓库** [`persona-library`](https://github.com/Atul-8/persona-library)（需权限）→ 克隆到 `../persona-library`，`PERSONA_DIR` 指向它的 `references/` |
 | 网络 | LLM API 需要外网；GitHub 拉取可用代理（见排障） |
 
 **人才库**（不放进本仓库，体积大且独立演进）：
@@ -102,12 +102,11 @@ post JSON
 
 人才库仓库自带生成器与硬验收器（`scripts/acceptance_check.py` 13 项 + `scripts/cross_library_check.py` twins=0）。
 
-## 5. 快速开始（新机器）
+## 5. 快速开始（新机器，5 步跑通）
 
 ```bash
-# 1) 克隆两个仓库（并排放）
+# 1) 克隆本仓库
 git clone https://github.com/Atul-8/reddit_liver.git
-git clone https://github.com/Atul-8/persona-library.git
 cd reddit_liver
 
 # 2) 嵌入：按电脑情况二选一（向量化不绑定本机显卡）
@@ -118,19 +117,35 @@ cd reddit_liver
 ollama pull bge-m3
 ollama serve            # 常驻，默认 127.0.0.1:11434
 
-# 3) 配置
+# 3) 配置（默认用内置样例库，开箱即跑）
 cp .env.example .env    # Windows: Copy-Item .env.example .env
-# 编辑 .env：CHAT_KEY / CHAT_BASE / CHAT_MODEL / PERSONA_DIR（../persona-library/references）
+# 只需编辑 .env 里的 CHAT_KEY / CHAT_BASE / CHAT_MODEL
+# （样例库 references/persona-sample.json 已随仓库带上，200 人 + 80 AI 警察）
 
 # 4) 自检
-python scripts/test_ssr.py
-python scripts/smoke_e2e.py
+python scripts/test_ssr.py     # 期望：8 tests passed
+python scripts/smoke_e2e.py    # 期望：SMOKE TEST PASSED
 
 # 5) 评分（示例帖子）
 python scripts/score_post.py --post posts/thread-power.json
 ```
 
 `score_post.py` 会依次跑 click → upvote → 分组，并打印输出文件名。
+样例库规模小，分数只够验证链路；换全量库见下。
+
+### 跑全量 20,000 人（可选）
+
+全量人才库在**独立仓库**（私有，需权限）：`git clone <persona-library> ../persona-library`，
+然后 `.env` 里改三行：
+
+```dotenv
+PERSONA_DIR=../persona-library/references
+PERSONA_LIB=persona-library.json
+NUM_PERSONAS=20000
+```
+
+AI 警察库（`persona-library-ai-police.json`，6000 人）也在该仓库；
+没有它时 `score_ai_flavor.py` 自动回退内置 80 人样例。
 
 ### 新帖子的输入格式
 
@@ -168,8 +183,8 @@ python scripts/score_post.py --post posts/thread-power.json
 | `EMBED_TIMEOUT` | 600 | 单次嵌入请求超时秒（`ssr.py` 默认 120 不够大批量） |
 | `EMBED_CACHE_FILE` | — | 向量落盘缓存 `out/emb_<tag>.jsonl`（崩溃重跑不重付嵌入账） |
 | `SHARD_IDX` / `SHARD_COUNT` | — | 分片并行生成：只做 `todos[i::N]`，写 `__s{i}.jsonl`；**不设=汇总进程** |
-| `PERSONA_DIR` | 本仓库 `references/` | **改为** `../persona-library/references` |
-| `PERSONA_LIB` | `persona-library.json` | 可换 `-iot` / `-ai-police`（AI 味线由 `score_ai_flavor.py` 内置） |
+| `PERSONA_DIR` | 本仓库 `references/` | 用内置样例时保持默认；全量库设为 `../persona-library/references` |
+| `PERSONA_LIB` | `persona-library.json` | 样例 `persona-sample.json` / 全量 `persona-library.json` / `-iot` / `-ai-police` |
 | `NUM_PERSONAS` | 1000 | 全量 = 20000（主库） |
 | `REGIONS` | foreign | 全量 = `foreign,domestic` |
 | `POST_FILE` | — | 帖子 JSON（`score_post.py` 自动设置；**单独跑子脚本时必须显式传**） |
@@ -201,21 +216,22 @@ scripts/            评分引擎与流程
   score_post.py             入口：一条命令跑完双维度 + 分组
   score_single_post.py      click 维度（分片 / 批量嵌入 / 缓存 / 重试）
   score_upvote.py           upvote 维度（同上）
-  score_ai_flavor.py        AI 味门禁（6000 AI 警察）
+  score_ai_flavor.py        AI 味门禁（AI 警察库，缺全量库时回退样例）
   pipeline_1000.py          load_library / call_chat（多模型池）/ stance / dotenv
   ssr.py                    SSR 引擎（锚点、余弦、pmf、EMBED_TIMEOUT）
   analyze_segments.py       分组人群画像
   status_check.py           进度查看
   test_ssr.py / smoke_e2e.py  自检
-  rebuild_v3.py / gen_ai_police.py / acceptance_check.py / cross_library_check.py
-                            （人才库生成与验收，已随库迁到 persona-library 仓库）
-references/         人才库的配套池、图谱、筛选指南（大 JSON 已迁出）
+references/         方法论与配套池 + 内置样例库（persona-sample.json 200 人 /
+                    persona-sample-ai-police.json 80 警察）
 posts/              帖子输入（thread-power.json 样例、thread-power-c5.json 实战稿）
 docs/               TECH-ROUTE.md（技术路线总览）、PERSONA-LIBRARY.md
-.agents/skills/        技能（10 个，见下）
-out/                评分产物（JSONL 缓存 + 报告；emb_* / reactions_* 勿删）
-.ai/                coordination 状态（todo / 错误卡 / META）
+.agents/skills/     技能（10 个，见下）
+out/                评分产物（本地生成，已 gitignore；emb_* / reactions_* 勿删）
 ```
+
+人才库生成与验收脚本（`rebuild_v3.py` / `gen_ai_police.py` / `acceptance_check.py` /
+`cross_library_check.py`）在 `persona-library` 仓库。
 
 ## 9. 技能（`.agents/skills/`）
 
@@ -243,7 +259,7 @@ out/                评分产物（JSONL 缓存 + 报告；emb_* / reactions_* �
 | 一批 `HTTP 402 Payment Required` | 时段性/账户侧问题；先查余额 `GET /user/balance`，等恢复后重跑（错误会自动重试） |
 | 429 | 自动指数退避重试；仍失败则降 `CHAT_WORKERS` |
 | `Connection refused 11434` | `ollama serve` 未跑 |
-| 找不到 `persona-library.json` | `PERSONA_DIR` 未指向 `../persona-library/references` |
+| 找不到 `persona-library.json` | 没有全量库时脚本自动回退内置样例；要全量：克隆 `../persona-library` 并设 `PERSONA_DIR` |
 | `git push` 连不上 GitHub | 网络/代理 |
 | 结果里 `other` 不为 0 | 少数模型输出格式异常（如 `Actually STOP`）已被规范化；检查是否有效开头 |
 

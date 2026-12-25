@@ -178,12 +178,28 @@ def stance_of(persona, region):
 
 def load_library(n, domains, platforms, regions=None, focuses=None, ecosystems=None, seed=42,
                  lib_file=None):
-    # 人才库本体已抽离到独立仓库（github.com/Atul-8/persona-library）。
-    # PERSONA_DIR 可指向该仓库的 references 目录；默认仍读本项目 references/。
+    # 人才库：全量库在独立仓库（github.com/Atul-8/persona-library，PERSONA_DIR 指向其 references/）；
+    # 本仓库自带 references/persona-sample.json（200 人）与 persona-sample-ai-police.json（80 警察），
+    # 没有独立仓库时自动回退样例，保证开箱可跑。
     lib_file = lib_file or os.environ.get("PERSONA_LIB", "persona-library.json")
     lib_dir = os.environ.get("PERSONA_DIR") or os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "references")
     lib_path = os.path.join(lib_dir, lib_file)
+    if not os.path.exists(lib_path):
+        sample = "persona-sample-ai-police.json" if "ai-police" in lib_file else "persona-sample.json"
+        sample_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "references", sample)
+        if os.path.exists(sample_path):
+            print(f"[load_library] 找不到 {lib_path}，回退内置样例 {sample}（规模小，仅够走通流程）", flush=True)
+            lib_path = sample_path
+        else:
+            raise FileNotFoundError(
+                f"找不到人才库 {lib_path}。三种解法：\n"
+                f"  1) 用内置样例：PERSONA_LIB=persona-sample.json（或 persona-sample-ai-police.json），"
+                f"并清掉 PERSONA_DIR\n"
+                f"  2) 克隆全量库（独立私有仓库，需权限）：git clone <persona-library> ../persona-library，"
+                f"再设 PERSONA_DIR=../persona-library/references\n"
+                f"  3) 自建库：见 .agents/skills/persona-lib-gen/SKILL.md")
     lib = json.load(open(lib_path, encoding="utf-8"))
     plist = lib["personas"] if isinstance(lib, dict) else lib
     pool = [p for p in plist
