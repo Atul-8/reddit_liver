@@ -1,0 +1,3020 @@
+{
+  "focus_atlas": {
+    "scheduler internals": {
+      "pain_points": [
+        "The runqueue lock only shows up in the top five contend points after you add the fourth core, and by then the design is frozen.",
+        "Priority inheritance covers mutexes only, so the ISR-to-thread handoff still inverts under load and no lockdep report mentions it.",
+        "The per-task runtime in procfs disagrees with the GPIO toggle on the scope by 8 percent, and the accounting patch you need is out of tree."
+      ],
+      "hot_questions": [
+        "How do you measure scheduler-induced jitter without perturbing the workload you are measuring?",
+        "Is the real cost the pick-next logic or the two context switches around the wakeup?"
+      ],
+      "buzzwords": [
+        "runqueue",
+        "vruntime",
+        "context switch cost",
+        "PREEMPT_RT"
+      ],
+      "cn_pain_points": [
+        "第四个核一加进来，runqueue 锁立刻挤进争用前五，可那时架构已经冻结了。",
+        "优先级继承只覆盖 mutex，ISR 到线程的交接在高负载下照样反转，lockdep 一句都不报。",
+        "procfs 里的每任务运行时间和示波器上 GPIO 翻转对不上，差 8%，而修正统计的补丁还在树外。"
+      ],
+      "cn_hot_questions": [
+        "怎么在测量调度抖动的同时不扰动被测量的负载？",
+        "真正的开销是选下一个任务的逻辑，还是唤醒前后那两次上下文切换？"
+      ]
+    },
+    "tickless idle": {
+      "pain_points": [
+        "You enter tickless mode, but the first timer that fires is a 1 ms housekeeping tick from a driver that never registered as deferrable.",
+        "Wake latency degrades only when the debug UART clock is left enabled, and nobody believes you until you diff two builds on the same board.",
+        "The 32.768 kHz low-power oscillator drifts 4 seconds a day, and your 8-hour sleep budget was computed against a nominal crystal."
+      ],
+      "hot_questions": [
+        "What does one missed tickless entry cost per hour in microamps on this part?",
+        "How do you keep a 10 ms control loop alive when the next scheduled timer is 900 ms out?"
+      ],
+      "buzzwords": [
+        "deferrable timers",
+        "tick broadcast",
+        "RCU idle",
+        "low-power mode entry"
+      ],
+      "cn_pain_points": [
+        "进了 tickless，可第一个唤醒你的定时器是某个驱动没注册成 deferrable 的 1 ms 管家 tick。",
+        "只有打开调试串口时钟时唤醒延迟才变差，没人信你，直到你拿同一块板比两个 build。",
+        "32.768 kHz 低速晶振一天漂 4 秒，而八小时睡眠预算按标称晶振算的。"
+      ],
+      "cn_hot_questions": [
+        "这颗芯片上一次 tickless 进入失败，每小时多耗多少微安？",
+        "下一个定时器在 900 ms 之后，那 10 ms 的控制环怎么保持活着？"
+      ]
+    },
+    "priority inversion": {
+      "pain_points": [
+        "The inversion is three levels deep: the audio thread waits on a mutex held by a logging thread that a USB ISR keeps preempting.",
+        "Your fix raised the logging thread's priority and now it starves the display compositor during boot.",
+        "The trace only shows it with sched_switch and function graph enabled together, and that instrumentation changes timing enough to hide the bug."
+      ],
+      "hot_questions": [
+        "Do you trust priority inheritance or restructure the path into a lock-free queue?",
+        "How do you reproduce a 200 ms inversion that only appears when the SD card is hot?"
+      ],
+      "buzzwords": [
+        "priority inheritance",
+        "PI mutex",
+        "lock-free ring buffer",
+        "sched_switch"
+      ],
+      "cn_pain_points": [
+        "反转有三层：音频线程等锁，持锁的日志线程被 USB ISR 反复抢占。",
+        "你把日志线程优先级提上去，结果开机时它把显示合成线程饿死了。",
+        "只有同时开 sched_switch 和 function graph 才看得见，而这套插桩本身把时序改变到足以隐藏 bug。"
+      ],
+      "cn_hot_questions": [
+        "是相信优先级继承，还是把这条路径改成无锁队列？",
+        "只在 SD 卡发热时才出现的 200 ms 反转，怎么复现？"
+      ]
+    },
+    "preemption latency": {
+      "pain_points": [
+        "Worst case measures 40 microseconds in the lab and 900 in the field, and the delta turns out to be a flash erase inside the ISR.",
+        "The datasheet number is taken with caches warm and interrupts masked off, which is not the workload you ship.",
+        "cyclictest max spikes every time the Ethernet PHY link drops, because the PHY driver busy-waits on the link status bit."
+      ],
+      "hot_questions": [
+        "How do you bound worst-case latency when a vendor IP block can hold the bus for 2 microseconds?",
+        "Do you measure from interrupt assertion or from the first instruction of your handler?"
+      ],
+      "buzzwords": [
+        "cyclictest",
+        "IRQ latency",
+        "bus arbitration",
+        "interrupt masking"
+      ],
+      "cn_pain_points": [
+        "实验室最差 40 微秒，现场 900 微秒，差的这部分是 ISR 里做了一次 flash 擦除。",
+        "数据手册那个数是在 cache 全热、中断全关的条件下测的，不是你实际跑的负载。",
+        "每次以太网 PHY 掉链，cyclictest 的最大值就冒尖，因为 PHY 驱动在忙等链路状态位。"
+      ],
+      "cn_hot_questions": [
+        "当某个厂商 IP 能占住总线 2 微秒，最差延迟怎么定上界？",
+        "是从中断拉高开始计时，还是从 handler 第一条指令开始算？"
+      ]
+    },
+    "register-level drivers": {
+      "pain_points": [
+        "The reference manual marks bit 7 as reserved, and the vendor's own HAL sets it, so you cannot tell whether it is required or accidental.",
+        "The driver works until the second silicon revision silently moves the FIFO threshold field two bits left.",
+        "You find the missing read-modify-write only after a spurious write clears the enable bit under DMA load, once every few hours."
+      ],
+      "hot_questions": [
+        "How do you keep a register map honest across three silicon revisions and two vendor SDK drops?",
+        "Is it worth writing the driver twice, once against the HAL and once bare metal, to bisect a timing bug?"
+      ],
+      "buzzwords": [
+        "read-modify-write",
+        "reserved bit",
+        "errata sheet",
+        "volatile access"
+      ],
+      "cn_pain_points": [
+        "手册写着 bit 7 保留，可厂商自己的 HAL 在置它，你分不清是必需还是笔误。",
+        "驱动本来好好的，第二版流片把 FIFO 阈值字段悄悄左移了两位。",
+        "只有在 DMA 满载时一次误写清掉使能位，你才发现少了读改写，而且几小时才出一次。"
+      ],
+      "cn_hot_questions": [
+        "三个流片版本、两次厂商 SDK 更新，寄存器映射怎么保持可信？",
+        "为了定位时序 bug，值不值得写两版驱动，一版走 HAL 一版裸寄存器，做二分？"
+      ]
+    },
+    "DMA descriptors": {
+      "pain_points": [
+        "The descriptor ring wraps mid-transfer because the producer index is a 16-bit counter and your buffer is 64 KB.",
+        "Cache maintenance is right for the transmit path and wrong for receive, so roughly one frame in fifty is a stale copy.",
+        "Scatter-gather works until the payload straddles a 4 KB boundary and the controller silently drops the second segment."
+      ],
+      "hot_questions": [
+        "Where do you put the barrier so the descriptor write is visible before the doorbell?",
+        "One ring per queue, or one ring with priority tags and a scheduler?"
+      ],
+      "buzzwords": [
+        "descriptor ring",
+        "doorbell register",
+        "cache clean and invalidate",
+        "scatter-gather"
+      ],
+      "cn_pain_points": [
+        "描述符环传输到一半就回卷，因为生产者索引是 16 位而你的缓冲区是 64 KB。",
+        "发送方向的 cache 维护是对的，接收方向是错的，五十帧里大概一帧拿到的是旧副本。",
+        "分散聚集本来没问题，直到载荷跨过 4 KB 边界，控制器默默丢掉第二段。"
+      ],
+      "cn_hot_questions": [
+        "屏障该放在哪，才能保证描述符写入在敲 doorbell 之前可见？",
+        "是每个队列一个环，还是一个环加优先级标签再配调度？"
+      ]
+    },
+    "interrupt storms": {
+      "pain_points": [
+        "One floating input pin generates 30k interrupts a second and starves everything, and the pin has no pull configured.",
+        "The storm only appears when the sensor is unplugged, so it never shows up on the test rack where everything is connected.",
+        "Your mitigation masks the IRQ, but nothing re-enables it, so the fault becomes a silently lost device instead of a loud one."
+      ],
+      "hot_questions": [
+        "How do you rate-limit an IRQ without losing the first edge that actually matters?",
+        "What is your field canary for a storm, given that the watchdog just resets and hides it?"
+      ],
+      "buzzwords": [
+        "IRQ storm",
+        "edge versus level trigger",
+        "interrupt coalescing",
+        "NMI watchdog"
+      ],
+      "cn_pain_points": [
+        "一个悬空输入脚每秒产生三万次中断，把所有任务都饿死，而那脚根本没配上下拉。",
+        "风暴只在传感器被拔掉时出现，所以整机连好的测试架上永远复现不了。",
+        "你的对策是把中断屏蔽掉，但没人负责重新打开，于是故障从吵闹变成了设备的静默丢失。"
+      ],
+      "cn_hot_questions": [
+        "怎么限流中断，又不把真正重要的第一个边沿丢掉？",
+        "看门狗只会复位并把现场抹掉，那现场的预警指标该是什么？"
+      ]
+    },
+    "startup code": {
+      "pain_points": [
+        "The C runtime zeroes .bss after your early init wrote a flag there, so the flag is gone before main ever runs.",
+        "The vector table is linked at the offset the bootloader does not jump to, and it only fails on the second image, never the first.",
+        "The stack pointer is set after a function that pushes, so the crash surfaces three calls away from the actual cause."
+      ],
+      "hot_questions": [
+        "Who owns enabling the FPU, the startup file or the first task's context restore?",
+        "How do you validate a linker script change without a full hardware spin?"
+      ],
+      "buzzwords": [
+        "vector table",
+        "linker script",
+        "bss zeroing",
+        "reset handler"
+      ],
+      "cn_pain_points": [
+        "C 运行时在你早期初始化写过标志之后才清 .bss，于是进 main 之前标志就没了。",
+        "向量表链接的偏移不是 bootloader 实际跳转的那个，而且只在第二个镜像上失败，第一个从不出事。",
+        "栈指针在一个会压栈的函数之后才设置，崩溃出现在离真正原因三个调用之外的地方。"
+      ],
+      "cn_hot_questions": [
+        "FPU 使能归谁管，启动文件还是第一个任务的上下文恢复？",
+        "不改链接脚本就得上硬件跑一遍，有没有更轻的验证办法？"
+      ]
+    },
+    "big.LITTLE scheduling": {
+      "pain_points": [
+        "The task migrates to a little core in the middle of a 4 ms audio deadline and misses it by 600 microseconds.",
+        "Energy-aware scheduling reads the task as 30 percent utilised, but it is memory-bound, so it lands on a core with a cold L2.",
+        "Your affinity mask pins the render thread to big cores, and thermal throttling turns it into a slow thread on a fast core."
+      ],
+      "hot_questions": [
+        "How do you tell the scheduler a task is latency-critical without handing it real-time priority?",
+        "Does upmigration happen before the deadline is at risk, or only after the miss?"
+      ],
+      "buzzwords": [
+        "EAS",
+        "capacity pressure",
+        "upmigration",
+        "frequency invariance"
+      ],
+      "cn_pain_points": [
+        "任务在一个 4 ms 音频截止期中途被迁到小核，直接超时 600 微秒。",
+        "能耗感知调度认为这个任务只用了 30% 算力，可它是访存密集型，结果被放到 L2 冰冷的核上。",
+        "你用亲和性把渲染线程钉在大核，结果热降频让它变成一颗快核上的慢线程。"
+      ],
+      "cn_hot_questions": [
+        "怎么在不给实时优先级的前提下，让调度器知道这个任务对延迟敏感？",
+        "上迁是在截止期有风险之前发生，还是只有错过之后才发生？"
+      ]
+    },
+    "RISC-V + NPU offload": {
+      "pain_points": [
+        "The vector unit only helps if the tensor is already in its scratchpad, and the copy in costs more than the compute saves.",
+        "The toolchain emits RVV 1.0 intrinsics while the core implements 0.7.1, and the mismatch shows up as wrong numbers, not a build error.",
+        "There is no coherent path between NPU scratchpad and application core cache, so every handoff is a manual flush and invalidate dance."
+      ],
+      "hot_questions": [
+        "Where does the offload boundary go when the model's first layer is just a resize?",
+        "How do you keep the NPU fed when the sensor delivers 12 fps and the model wants 30?"
+      ],
+      "buzzwords": [
+        "RVV intrinsics",
+        "scratchpad",
+        "offload boundary",
+        "non-coherent DMA"
+      ],
+      "cn_pain_points": [
+        "只有当张量已经在便签存储器里时向量单元才有用，而搬进去的开销比省下的计算还大。",
+        "工具链生成 RVV 1.0 intrinsic，芯片实现的却是 0.7.1，这个不匹配表现为算错数，而不是编译报错。",
+        "NPU 便签存储和应用核 cache 之间没有一致性通路，每次交接都要手工刷写和失效。"
+      ],
+      "cn_hot_questions": [
+        "当模型第一层只是个 resize 时，卸载边界应该划在哪？",
+        "传感器只出 12 fps 而模型想吃 30 fps，NPU 怎么喂饱？"
+      ]
+    },
+    "shared-memory IPC": {
+      "pain_points": [
+        "The shared ring buffer works until both sides update the tail index in the same cache line, then throughput collapses to a crawl.",
+        "The reader sees a torn 64-bit timestamp because the struct is not naturally aligned on the second core's view of it.",
+        "There is no ownership protocol for the buffer pool, so a crashed producer leaks every buffer it was holding."
+      ],
+      "hot_questions": [
+        "Do you rely on explicit barriers or on the ordering guarantees your SoC actually documents?",
+        "How do you version the shared layout when the two sides ship on different release trains?"
+      ],
+      "buzzwords": [
+        "false sharing",
+        "memory barrier",
+        "torn read",
+        "buffer pool ownership"
+      ],
+      "cn_pain_points": [
+        "共享环形缓冲本来能用，直到两边的 tail 索引落在同一条 cache line 上，吞吐直接塌掉。",
+        "读端拿到的是被撕裂的 64 位时间戳，因为在第二个核看来这个结构体没有自然对齐。",
+        "缓冲区池没有归属协议，生产者一崩，它手上占的每一块缓冲全泄漏。"
+      ],
+      "cn_hot_questions": [
+        "是靠显式内存屏障，还是靠你们 SoC 文档里真正写明的顺序保证？",
+        "两边发布节奏不同，共享内存布局怎么做版本？"
+      ]
+    },
+    "core mailboxes": {
+      "pain_points": [
+        "The mailbox has four slots and the boot flow needs six messages, so you serialize and add 200 ms to every cold start.",
+        "The ACK bit and the status bit share a register, so a read-modify-write from the other core eats your acknowledge.",
+        "The doorbell fires before the payload is visible, so the other core occasionally reads half an address and jumps into nothing."
+      ],
+      "hot_questions": [
+        "Do you poll the mailbox or take the interrupt, and what does that cost at a 1 kHz message rate?",
+        "How do you debug a mailbox deadlock when both cores spin and neither can print?"
+      ],
+      "buzzwords": [
+        "mailbox register",
+        "doorbell",
+        "spin lock",
+        "inter-processor interrupt"
+      ],
+      "cn_pain_points": [
+        "邮箱只有四个槽，启动流程却要发六条消息，只好排队串行，每次冷启动多花 200 ms。",
+        "ACK 位和状态位共用同一个寄存器，另一个核的一次读改写就把你的应答吃掉了。",
+        "doorbell 在载荷可见之前就响了，另一个核偶尔读到半个地址，然后跳进一片空白。"
+      ],
+      "cn_hot_questions": [
+        "是轮询邮箱还是走中断？在 1 kHz 消息率下各要多少开销？",
+        "两个核都在自旋、谁都打不出日志时，邮箱死锁怎么查？"
+      ]
+    },
+    "timing closure": {
+      "pain_points": [
+        "The design closes at 200 MHz in the fast corner and fails at 175 MHz on the first cold board off the line.",
+        "One path is 40 picoseconds short and it is a false path you marked three months ago for a reason nobody remembers.",
+        "The fix for setup breaks hold on the same bundle, so you trade one violation for a hundred."
+      ],
+      "hot_questions": [
+        "Do you fix the critical path or re-time the pipeline stage and eat the extra cycle of latency?",
+        "How much margin do you leave for the next tool version's optimiser to consume?"
+      ],
+      "buzzwords": [
+        "false path",
+        "setup and hold",
+        "clock skew",
+        "retiming"
+      ],
+      "cn_pain_points": [
+        "快角下 200 MHz 能收敛，产线上第一块冷板子在 175 MHz 就过不去。",
+        "有一条路径差 40 皮秒，而它是你三个月前标的 false path，理由已经没人记得。",
+        "修 setup 的改法把同一组信号的 hold 弄坏了，用一个违例换了一百个。"
+      ],
+      "cn_hot_questions": [
+        "是去修关键路径，还是把流水级重新切一刀、多吞一个周期延迟？",
+        "要给下一版工具的优化器留多少余量，才不至于被它吃掉？"
+      ]
+    },
+    "AXI streaming": {
+      "pain_points": [
+        "TLAST arrives one beat late, so the downstream block commits a frame whose last sample belongs to the previous one.",
+        "Backpressure is handled with a combinational ready path, which closes a 3 ns loop across two clock domains.",
+        "The debug counter reports zero dropped beats, but the counter sits in the same domain as the stall, so it stops counting exactly when it matters."
+      ],
+      "hot_questions": [
+        "How do you size the FIFO when the producer bursts and the consumer is rate-limited by DDR?",
+        "Is your tready registered, and did you re-check the handshake after adding the register?"
+      ],
+      "buzzwords": [
+        "tvalid tready",
+        "tlast",
+        "backpressure",
+        "beat"
+      ],
+      "cn_pain_points": [
+        "tlast 晚了一拍，下游把上一帧的最后一个采样当成本帧结尾提交了。",
+        "反压用组合逻辑的 ready 路径实现，结果跨两个时钟域拉出一个 3 ns 的环。",
+        "调试计数器报零丢拍，可计数器本身和停顿在同一个时钟域，恰好在最关键的时候停止计数。"
+      ],
+      "cn_hot_questions": [
+        "生产端突发、消费端被 DDR 限速时，FIFO 该做多深？",
+        "tready 寄存了吗？寄存之后握手逻辑有没有重新核对一遍？"
+      ]
+    },
+    "LUT utilisation": {
+      "pain_points": [
+        "You hit 92 percent LUT and the router starts failing timing on paths that closed comfortably at 70.",
+        "DSP inference quietly turns your multiplier into 400 LUTs because one operand is signed and the other is not.",
+        "Utilisation looks fine until you insert an ILA for debug and it eats the last 3 percent you needed."
+      ],
+      "hot_questions": [
+        "Do you trade a block RAM for LUTs to buy timing back, and how do you evaluate that trade?",
+        "How do you keep the synthesis report comparable across tool versions that renumber everything?"
+      ],
+      "buzzwords": [
+        "LUT6",
+        "DSP inference",
+        "placement congestion",
+        "ILA overhead"
+      ],
+      "cn_pain_points": [
+        "LUT 占到 92%，布线器开始在 70% 时轻松收敛的路径上报时序失败。",
+        "DSP 推断悄悄把你的乘法器拆成 400 个 LUT，因为一个操作数有符号另一个没有。",
+        "利用率看着还行，直到你为了调试插进一个 ILA，把它吃掉最后那 3%。"
+      ],
+      "cn_hot_questions": [
+        "用一块 BRAM 换 LUT 来买回时序，这笔账怎么算？",
+        "工具版本一升级报告全变编号，怎么让综合报告还能横向比较？"
+      ]
+    },
+    "clock-domain crossing": {
+      "pain_points": [
+        "The two-flop synchroniser guards a bus rather than a single bit, so the multi-bit value is sampled mid-transition once every few hours.",
+        "The async FIFO's empty flag is registered on the read side but the pointer comparison uses write-side signals, so you get one phantom read at reset.",
+        "Reset is asynchronous to both domains and released at different instants, so the first transaction after reset is a coin flip."
+      ],
+      "hot_questions": [
+        "Do you hand-shake a 32-bit payload or push it through a gray-coded FIFO?",
+        "How do you prove a CDC is clean when the static tool reports 2000 crossings and the team has stopped reading them?"
+      ],
+      "buzzwords": [
+        "gray code",
+        "two-flop synchroniser",
+        "async FIFO",
+        "reset release order"
+      ],
+      "cn_pain_points": [
+        "两级触发器保护的是整条总线而不是单比特，所以那组多比特值每隔几小时就有一次采在跳变中途。",
+        "异步 FIFO 的空标志在读侧寄存，比较却用了写侧信号，于是复位后稳定多出一次幻读。",
+        "复位对两个时钟域都是异步的、撤得也不同时，第一个事务成了一次掷硬币。"
+      ],
+      "cn_hot_questions": [
+        "32 位载荷是走握手还是走格雷码 FIFO？",
+        "静态检查报出两千个跨域点、团队已经不看报告了，这时怎么证明 CDC 是干净的？"
+      ]
+    },
+    "IQ capture": {
+      "pain_points": [
+        "The buffer overruns before the trigger condition is met, so the event you wanted is always at the front of a truncated file.",
+        "Samples are 12-bit inside a 16-bit container with the DC offset baked in, so every FFT shows a bin-zero spike you must remember to ignore.",
+        "The timestamp comes from the host clock rather than the radio's sample counter, so two captures cannot be aligned to within a symbol."
+      ],
+      "hot_questions": [
+        "Do you trigger on a power threshold or on a preamble correlate?",
+        "How do you keep the sample rate honest when the capture card resamples to fit USB bandwidth?"
+      ],
+      "buzzwords": [
+        "circular buffer trigger",
+        "DC offset",
+        "sample counter",
+        "spectral leakage"
+      ],
+      "cn_pain_points": [
+        "触发条件还没满足缓冲区就先溢出了，你想要的那个事件永远在截断文件的最前面。",
+        "采样是 12 位塞进 16 位容器、直流偏置还留在里面，所以每个 FFT 都在零号频点冒出一根要记得忽略的尖峰。",
+        "时间戳来自主机时钟而不是射频的采样计数器，两次采集连对齐到一个符号都做不到。"
+      ],
+      "cn_hot_questions": [
+        "是按功率门限触发，还是按前导相关峰触发？",
+        "采集卡为了塞进 USB 带宽会重采样，采样率怎么保证是准的？"
+      ]
+    },
+    "channel sounding": {
+      "pain_points": [
+        "The sounding sequence runs longer than the channel coherence time at walking speed, so the estimate is smeared before it is stored.",
+        "The calibration plane moves every time the setup is re-cabled, and the phase reference goes with it.",
+        "Measured delay spread is dominated by the cable rather than the channel, and you only notice at 20 metres."
+      ],
+      "hot_questions": [
+        "How do you separate antenna coupling from the channel in a 2x2 measurement?",
+        "What is your absolute-delay reference when both ends have unknown analog filters?"
+      ],
+      "buzzwords": [
+        "coherence time",
+        "delay spread",
+        "phase reference",
+        "S-parameter de-embedding"
+      ],
+      "cn_pain_points": [
+        "探测序列比步行速度下的信道相干时间还长，估计值还没存下来就已经被抹糊了。",
+        "每次重新接线校准面就挪了位置，相位基准也跟着丢了。",
+        "测出的时延扩展主要来自线缆而不是信道，要到 20 米才看得出来。"
+      ],
+      "cn_hot_questions": [
+        "2x2 测量里怎么把天线耦合和信道本身分开？",
+        "两端都有未知模拟滤波器时，绝对时延的基准取什么？"
+      ]
+    },
+    "link budget": {
+      "pain_points": [
+        "The budget closes on paper with 3 dB of margin and the first field test loses the link at 60 percent of predicted range.",
+        "Datasheet sensitivity assumes a 25 degree room while the enclosure runs 20 degrees hotter under sustained transmit.",
+        "Antenna gain is quoted for free space but the device sits against a metal panel, so the pattern has a 12 dB null exactly where the user stands."
+      ],
+      "hot_questions": [
+        "Do you budget fade margin per band or per deployment environment?",
+        "How do you account for body loss when the device is worn rather than held?"
+      ],
+      "buzzwords": [
+        "fade margin",
+        "receive sensitivity",
+        "body loss",
+        "EIRP"
+      ],
+      "cn_pain_points": [
+        "纸上算还有 3 dB 余量，第一次外场测试在预测距离的 60% 处就断链了。",
+        "手册灵敏度按 25 度室温算，而外壳在持续发射下比室温高 20 度。",
+        "天线增益标的是自由空间，可设备贴着金属面板装，方向图恰好在用户站的位置凹了 12 dB。"
+      ],
+      "cn_hot_questions": [
+        "衰落余量按频段留，还是按部署环境留？",
+        "设备是穿戴而不是手持时，人体损耗怎么计入？"
+      ]
+    },
+    "antenna tuning": {
+      "pain_points": [
+        "The antenna matches to 50 ohms on the bench and to 38 once the battery and display flex are inside the housing.",
+        "The matching inductor has 5 percent tolerance and the resonance moves 40 MHz between reels of the same part number.",
+        "You tune at the feed point while the VNA reference plane is at the connector, so the cable's electrical length is baked into your answer."
+      ],
+      "hot_questions": [
+        "Do you tune with the housing closed and a hand on the device?",
+        "Is your acceptance criterion S11 at band centre or total radiated power?"
+      ],
+      "buzzwords": [
+        "S11",
+        "matching network",
+        "reference plane",
+        "total radiated power"
+      ],
+      "cn_pain_points": [
+        "台式上匹配到 50 欧，电池和显示排线一装进壳就变成 38 欧。",
+        "匹配电感公差 5%，同型号不同料盘之间谐振点能跑 40 MHz。",
+        "你在馈电点调，而矢网的参考面在连接器上，线缆的电长度被算进了你的答案里。"
+      ],
+      "cn_hot_questions": [
+        "调天线时壳要不要合上、手要不要放上去？",
+        "验收标准是带内 S11，还是总辐射功率？"
+      ]
+    },
+    "buck ripple": {
+      "pain_points": [
+        "Output ripple doubles at light load because the converter drops into PFM and the feedback divider sees the whole burst envelope.",
+        "The ripple measurement is 80 percent probe pickup, and you only find out when you switch to a spring-tip ground.",
+        "The inductor saturates at 1.8 A while the load transient is 2 A for 200 microseconds, so the rail collapses exactly during the RF burst."
+      ],
+      "hot_questions": [
+        "Where do you measure ripple, at the output capacitor or at the load's pin?",
+        "Does the spec mean peak-to-peak including the switching spike, or the burst envelope?"
+      ],
+      "buzzwords": [
+        "PFM",
+        "load transient",
+        "spring-tip ground",
+        "inductor saturation"
+      ],
+      "cn_pain_points": [
+        "轻载时输出纹波翻倍，因为变换器掉进 PFM，反馈分压看到的是一整个突发包络。",
+        "纹波测量里 80% 是探头拾取的噪声，换成弹簧地针才发现。",
+        "电感在 1.8 A 饱和，而负载跳变是 2 A 持续 200 微秒，电源轨恰好在射频突发时塌下去。"
+      ],
+      "cn_hot_questions": [
+        "纹波在哪测，输出电容上还是负载引脚上？",
+        "规格指的是含开关尖峰的峰峰值，还是包络值？"
+      ]
+    },
+    "battery gauging": {
+      "pain_points": [
+        "The gauge's impedance table is only valid above 15 degrees, so winter units report 40 percent and die in ten minutes.",
+        "The coulomb counter drifts 3 percent a week and only recalibrates on a full cycle the user never completes.",
+        "State of charge jumps 8 percent at the handover between OCV lookup and coulomb counting, and users read that as a lie."
+      ],
+      "hot_questions": [
+        "How do you validate a gauge model without running a six-month ageing test?",
+        "Do you report state of charge or remaining runtime, and which one do users actually trust?"
+      ],
+      "buzzwords": [
+        "coulomb counting",
+        "OCV curve",
+        "impedance track",
+        "state of health"
+      ],
+      "cn_pain_points": [
+        "电量计的阻抗表只在 15 度以上有效，冬天出厂的机器显示 40% 然后十分钟就关机。",
+        "库仑计一周漂 3%，而它只在一次完整充放循环后校正，用户从来不会做完。",
+        "在开路电压查表和库仑计数交接的那一刻，SOC 会跳 8%，用户直接认为你在骗他。"
+      ],
+      "cn_hot_questions": [
+        "不做半年的老化测试，电量模型怎么验证？",
+        "报 SOC 还是报剩余可用时间？用户更信哪个？"
+      ]
+    },
+    "thermal derating": {
+      "pain_points": [
+        "The SoC throttles at 85 degree junction and the enclosure reaches it after 11 minutes of sustained inference.",
+        "The thermistor sits 8 mm from the hot spot, so its reading lags the junction by 40 seconds and derating is always late.",
+        "The derating curve was tuned at 25 degree ambient and the product ships into 45 degree markets."
+      ],
+      "hot_questions": [
+        "Do you derate on measured temperature or on a time-averaged power budget?",
+        "How do you keep frame rate stable when thermal headroom shrinks every minute?"
+      ],
+      "buzzwords": [
+        "junction temperature",
+        "thermal headroom",
+        "throttling",
+        "theta ja"
+      ],
+      "cn_pain_points": [
+        "SoC 结温 85 度开始降频，而外壳在连续推理 11 分钟后就到了这个温度。",
+        "热敏电阻离热点 8 mm，读数比结温滞后 40 秒，降额永远慢一步。",
+        "降额曲线按 25 度环境温度调的，产品却卖到 45 度的市场。"
+      ],
+      "cn_hot_questions": [
+        "是按实测温度降额，还是按时间平均的功耗预算降额？",
+        "热余量每分钟都在缩，帧率怎么保持稳定？"
+      ]
+    },
+    "EMI filtering": {
+      "pain_points": [
+        "The common-mode choke fixes the 30 MHz peak and creates a 90 MHz one that fails the next band.",
+        "The filter works on the bench with a short ground lead and fails in the chamber with the harness routed as it is in the vehicle.",
+        "You filter a differential pair and the mismatch between the two capacitors converts your differential signal into a radiating common-mode current."
+      ],
+      "hot_questions": [
+        "Do you fix emissions at the source or at the connector?",
+        "How do you keep the filter from detuning when the enclosure screws change the ground path?"
+      ],
+      "buzzwords": [
+        "common-mode choke",
+        "mode conversion",
+        "CISPR 25",
+        "ground plane stitching"
+      ],
+      "cn_pain_points": [
+        "共模电感压住了 30 MHz 的峰，却在 90 MHz 造出一个新峰，正好落在下一个要过的频段。",
+        "台式上地线短，滤波器表现很好；进了暗室按车内实际走向布线就过不了。",
+        "你给差分对做滤波，两颗电容不匹配，把差模信号转成了向外辐射的共模电流。"
+      ],
+      "cn_hot_questions": [
+        "是在源头治发射，还是在连接器处治？",
+        "外壳螺钉一换接地面就变，滤波器怎么不跟着失谐？"
+      ]
+    },
+    "LVGL frame rates": {
+      "pain_points": [
+        "Frame rate halves the moment you enable anti-aliased text on a 240x320 panel driven over a 10 MHz SPI link.",
+        "LVGL reports 30 fps while the panel's tearing-effect signal says you are tearing on every other frame.",
+        "One screen with a scrolling list drops from 45 to 9 fps and the profiler blames the flush callback, which is nothing but SPI."
+      ],
+      "hot_questions": [
+        "Do you drive the panel from a DMA-backed flush or block inside the flush callback?",
+        "How much of your frame budget is rasterisation versus transfer?"
+      ],
+      "buzzwords": [
+        "flush callback",
+        "tearing effect signal",
+        "display buffer",
+        "DMA flush"
+      ],
+      "cn_pain_points": [
+        "在 240x320 的屏上打开抗锯齿文字，帧率立刻砍半，而链路只是一条 10 MHz SPI。",
+        "LVGL 报 30 fps，可屏的撕裂信号显示你隔一帧就在撕裂。",
+        "一个带滚动列表的页面把帧率从 45 拉到 9，分析器怪 flush 回调，而那回调里只有 SPI 传输。"
+      ],
+      "cn_hot_questions": [
+        "flush 是由 DMA 支撑，还是在回调里阻塞等传完？",
+        "一帧预算里，光栅化和传输各占多少？"
+      ]
+    },
+    "touch latency": {
+      "pain_points": [
+        "The touch controller reports at 60 Hz, so 16 ms is gone before your code runs a single instruction.",
+        "The first touch after idle is 120 ms late because the controller has to exit a low-power scan mode.",
+        "Your debounce eats 30 ms and the user's swipe registers as a tap."
+      ],
+      "hot_questions": [
+        "Do you render on the touch interrupt or wait for the next frame boundary?",
+        "How do you measure end-to-end latency without a high-speed camera?"
+      ],
+      "buzzwords": [
+        "report rate",
+        "debounce",
+        "low-power scan",
+        "sample alignment"
+      ],
+      "cn_pain_points": [
+        "触摸控制器只有 60 Hz 上报率，你的代码还没跑第一条指令，16 ms 就已经过去了。",
+        "空闲后的第一次触摸要晚 120 ms，因为控制器得从低功耗扫描模式退出来。",
+        "你的消抖吃掉 30 ms，用户的滑动被识别成了点击。"
+      ],
+      "cn_hot_questions": [
+        "是在触摸中断里就渲染，还是等下一个帧边界？",
+        "没有高速摄像机，端到端延迟怎么测？"
+      ]
+    },
+    "partial redraw": {
+      "pain_points": [
+        "Dirty-rect merging produces one rectangle covering 80 percent of the screen because two small updates sit in opposite corners.",
+        "The invalidated area includes the status bar, so every clock tick repaints the entire top strip.",
+        "Partial redraw is correct until a translucent overlay appears, and then you are compositing against stale pixels."
+      ],
+      "hot_questions": [
+        "How many dirty regions can you afford before a full repaint is cheaper?",
+        "Do you track invalidation per layer or per pixel run?"
+      ],
+      "buzzwords": [
+        "dirty rectangle",
+        "invalidation",
+        "compositing",
+        "region merging"
+      ],
+      "cn_pain_points": [
+        "脏矩形合并后得到一块覆盖 80% 屏幕的区域，就因为两个很小的更新落在对角。",
+        "无效区把状态栏也算进去，于是每一次时钟跳动都重绘整条顶栏。",
+        "局部重绘本来是对的，一旦有半透明浮层出现，你就是在和旧像素做合成。"
+      ],
+      "cn_hot_questions": [
+        "最多容忍几个脏区，超过多少就直接整屏重绘更划算？",
+        "失效是按图层跟踪，还是按像素段跟踪？"
+      ]
+    },
+    "font rasterisation": {
+      "pain_points": [
+        "The CJK font at 16 px costs 400 KB of flash and you have 120 KB left in the image.",
+        "Anti-aliased glyphs live in a 64-entry LRU cache, and scrolling a menu thrashes it every frame.",
+        "Hinting is disabled at build time, so 12 px Latin text looks like mush on the panel but fine in the simulator."
+      ],
+      "hot_questions": [
+        "Do you ship pre-rasterised bitmaps or the vector font plus a rasteriser?",
+        "How do you handle a missing glyph when the subset was generated for another locale?"
+      ],
+      "buzzwords": [
+        "glyph cache",
+        "hinting",
+        "subpixel rendering",
+        "font subsetting"
+      ],
+      "cn_pain_points": [
+        "16 px 的中文字库占 400 KB flash，而镜像里只剩 120 KB。",
+        "抗锯齿字形放在 64 项的 LRU 里，菜单一滚动每帧都在抖动缓存。",
+        "构建时关了 hinting，12 px 的西文在真屏上一团糊，在模拟器里却很清楚。"
+      ],
+      "cn_hot_questions": [
+        "是预生成点阵位图，还是带矢量字库加光栅器？",
+        "子集是按别的语言区生成的，缺字形时怎么兜底？"
+      ]
+    },
+    "GATT design": {
+      "pain_points": [
+        "The characteristic layout works until a second central connects and your notify path has one CCCD but two subscribers.",
+        "You put a 200-byte payload in a characteristic and hit the 20-byte default ATT MTU on every third phone.",
+        "The service is discoverable, but iOS caches the attribute table and will not re-read it after a firmware update."
+      ],
+      "hot_questions": [
+        "One characteristic per value, or one packed struct behind a single characteristic?",
+        "How do you version a service without forcing every bonded device to re-pair?"
+      ],
+      "buzzwords": [
+        "CCCD",
+        "characteristic",
+        "attribute cache",
+        "notification"
+      ],
+      "cn_pain_points": [
+        "特性布局本来没事，直到第二个中心设备连上来，通知路径只有一个 CCCD 却有两个订阅者。",
+        "你把 200 字节塞进一个特性，结果每三台手机就有一台卡在默认 20 字节的 ATT MTU 上。",
+        "服务能被发现，但 iOS 会缓存属性表，固件升级后它不会重新读一遍。"
+      ],
+      "cn_hot_questions": [
+        "一个值一个特性，还是一个特性里打包整个结构体？",
+        "服务怎么做版本，才能不逼所有已配对设备重新配对？"
+      ]
+    },
+    "connection intervals": {
+      "pain_points": [
+        "The phone negotiates 45 ms when you asked for 15, so your 20 ms control loop now runs at 45.",
+        "Throughput looks great at a 7.5 ms interval until the radio and display share an antenna and retries triple.",
+        "Android ignores your interval request until the screen turns off, then changes it underneath you."
+      ],
+      "hot_questions": [
+        "How do you keep latency bounded when the central picks the interval?",
+        "Does a shorter interval help, or does it just spend more energy per byte delivered?"
+      ],
+      "buzzwords": [
+        "connection interval",
+        "slave latency",
+        "supervision timeout",
+        "retransmission"
+      ],
+      "cn_pain_points": [
+        "你要 15 ms，手机给你谈成 45 ms，那个 20 ms 的控制环只能按 45 ms 跑。",
+        "7.5 ms 间隔下吞吐很漂亮，直到射频和显示共用天线、重传翻了三倍。",
+        "Android 在息屏前根本不理会你的间隔请求，息屏后又擅自改掉。"
+      ],
+      "cn_hot_questions": [
+        "间隔由中心设备定，延迟怎么保证有上界？",
+        "缩短间隔真的有用，还是只是每字节多花点电？"
+      ]
+    },
+    "pairing failures": {
+      "pain_points": [
+        "Pairing fails only on the second attempt after a factory reset because the peer kept the bond and you deleted it.",
+        "The passkey dialog times out at 30 seconds on one phone model and 20 on another, so users report a failure with no error code.",
+        "The only symptom is a 0x05 authentication error, and the stack has already discarded the reason by the time your code sees it."
+      ],
+      "hot_questions": [
+        "Do you delete bonds on both sides or force the user through a re-pair flow?",
+        "How do you diagnose a pairing failure in the field when the phone gives you no logs?"
+      ],
+      "buzzwords": [
+        "bonding",
+        "passkey entry",
+        "just works pairing",
+        "authentication error 0x05"
+      ],
+      "cn_pain_points": [
+        "恢复出厂设置之后第二次配对必失败，因为对端还留着绑定而你已经删了。",
+        "同一段配对码输入界面，某款手机 30 秒超时、另一款 20 秒，用户看到的是失败，没有任何错误码。",
+        "唯一的现象是 0x05 认证错误，而协议栈在你的代码看到之前就把原因丢掉了。"
+      ],
+      "cn_hot_questions": [
+        "是两边都删绑定，还是强制用户走一次重新配对流程？",
+        "现场配对失败、手机又不给日志，怎么定位？"
+      ]
+    },
+    "MTU negotiation": {
+      "pain_points": [
+        "You assume a 247-byte MTU and one phone caps at 23, so your 180-byte frame fragments and the reassembly times out.",
+        "MTU exchange happens after service discovery on one stack and before it on another, so your first write is always wrong.",
+        "The negotiated MTU is 517 while the controller's buffer takes only 251 bytes per PDU, so the stack fragments anyway."
+      ],
+      "hot_questions": [
+        "Do you design for the worst-case 23-byte MTU and treat anything more as a bonus?",
+        "How do you find the real usable payload without trial and error on twenty phones?"
+      ],
+      "buzzwords": [
+        "ATT MTU",
+        "prepare write",
+        "long write",
+        "L2CAP fragmentation"
+      ],
+      "cn_pain_points": [
+        "你按 247 字节 MTU 设计，有台手机只给 23，180 字节的帧被分片后重组超时。",
+        "有的协议栈在服务发现之后交换 MTU，有的在之前，导致你第一次写永远是错的。",
+        "谈成 517 字节 MTU，可控制器每个 PDU 只吃 251 字节，协议栈照样给你分片。"
+      ],
+      "cn_hot_questions": [
+        "是按最坏情况 23 字节设计、多的当惊喜，还是赌平均值？",
+        "不上二十台手机一个个试，怎么找出真正可用的载荷长度？"
+      ]
+    },
+    "FOC loops": {
+      "pain_points": [
+        "The current loop runs at 20 kHz but the ADC samples 1.2 microseconds after the PWM update, so the measured current is offset from the commanded vector.",
+        "The observer's rotor angle lags 8 degrees at 3000 rpm, and the torque ripple shows up as an audible whine in the 1.2 kHz band.",
+        "You tune Ki for a 2 mH motor and the same firmware oscillates on a 0.4 mH one."
+      ],
+      "hot_questions": [
+        "Do you sample current at the PWM centre or in the trough?",
+        "How much of your torque ripple is deadtime and how much is angle error?"
+      ],
+      "buzzwords": [
+        "field oriented control",
+        "Clarke Park",
+        "current loop bandwidth",
+        "rotor observer"
+      ],
+      "cn_pain_points": [
+        "电流环跑 20 kHz，而 ADC 在 PWM 更新后 1.2 微秒才采样，测到的电流和指令矢量差了一个相位。",
+        "观测器的转子角在 3000 rpm 时滞后 8 度，转矩脉动变成 1.2 kHz 的可听啸叫。",
+        "Ki 是按 2 mH 的电机调的，同版固件换到 0.4 mH 的电机上就自激。"
+      ],
+      "cn_hot_questions": [
+        "电流采样放在 PWM 中点还是波谷？",
+        "转矩脉动里，死区贡献多少、角度误差贡献多少？"
+      ]
+    },
+    "sensorless startup": {
+      "pain_points": [
+        "The motor will not start under load because back-EMF stays below the observer's threshold until 400 rpm.",
+        "The open-loop ramp works on the bench and stalls on the first unit with a heavier impeller.",
+        "Startup succeeds nine times out of ten, and the tenth trips overcurrent because the alignment pulse and the rotor position disagree."
+      ],
+      "hot_questions": [
+        "Do you align the rotor first or start blind with high-frequency injection?",
+        "How do you detect a failed start before the current limit trips?"
+      ],
+      "buzzwords": [
+        "back-EMF observer",
+        "open-loop ramp",
+        "high-frequency injection",
+        "alignment pulse"
+      ],
+      "cn_pain_points": [
+        "带载启动根本起不来，因为反电动势要到 400 rpm 才超过观测器门限。",
+        "开环爬坡在台架上好好的，第一台装了更重叶轮的整机就堵转。",
+        "十次启动九次成功，第十次因为对齐脉冲和转子实际位置不一致而触发过流保护。"
+      ],
+      "cn_hot_questions": [
+        "是先做转子对齐，还是用高频注入盲启动？",
+        "怎么在过流保护动作之前判定这次启动已经失败？"
+      ]
+    },
+    "PWM deadtime": {
+      "pain_points": [
+        "Deadtime is 500 ns to protect the bridge, and at 5 percent duty it eats a third of the pulse.",
+        "Deadtime compensation is a lookup on current sign, and around zero crossing that sign is pure noise.",
+        "You set deadtime in the timer and the gate driver adds its own 200 ns, so the effective value appears nowhere in your calculations."
+      ],
+      "hot_questions": [
+        "Do you compensate deadtime in hardware or inside the modulation?",
+        "How do you measure the real deadtime including driver propagation delay?"
+      ],
+      "buzzwords": [
+        "shoot-through",
+        "deadtime insertion",
+        "gate driver propagation",
+        "zero-crossing distortion"
+      ],
+      "cn_pain_points": [
+        "为了保护桥臂死区设了 500 ns，在 5% 占空比下它吃掉了三分之一的脉冲。",
+        "死区补偿查表靠电流符号，而零点附近那个符号纯粹是噪声。",
+        "定时器里设了死区，栅极驱动自己又加 200 ns，实际值在你任何一处计算里都找不到。"
+      ],
+      "cn_hot_questions": [
+        "死区补偿是做在硬件里，还是做在调制算法里？",
+        "算上驱动传输延迟，真实死区怎么测？"
+      ]
+    },
+    "current sensing": {
+      "pain_points": [
+        "The shunt amplifier has 1 percent gain error and 40 microvolts per degree offset drift, so low-current readings are useless after warm-up.",
+        "The inline shunt sits inside the PWM switching loop, so the measurement is 70 percent ringing unless you sample at exactly the right instant.",
+        "You calibrate offset at zero current once at boot, and the first ten seconds of every session carry a bias."
+      ],
+      "hot_questions": [
+        "Shunt or hall at 30 A, and what does the isolation cost you?",
+        "How do you sample without adding a blanking window that steals duty range?"
+      ],
+      "buzzwords": [
+        "shunt amplifier",
+        "common-mode rejection",
+        "blanking time",
+        "offset drift"
+      ],
+      "cn_pain_points": [
+        "分流放大器增益误差 1%、失调温漂 40 微伏每度，热起来之后小电流读数完全不可用。",
+        "在线分流电阻处在 PWM 开关回路里，不在精确时刻采样的话测量值里 70% 是振铃。",
+        "开机时在零电流下校一次失调，于是每次会话头十秒都带着偏置。"
+      ],
+      "cn_hot_questions": [
+        "30 A 的场合用分流电阻还是霍尔？隔离的代价是多少？",
+        "加了消隐窗口会吃掉占空比范围，怎么采样才不用加？"
+      ]
+    },
+    "I2S clocks": {
+      "pain_points": [
+        "The codec is the clock master and the SoC's PLL cannot hit 44.1 kHz exactly, so you drift one sample every 40 seconds.",
+        "MCLK is derived from 24 MHz divided by 11, which is not integer, so the clock carries 3 percent jitter and THD doubles.",
+        "Sample rate switches to 48 kHz and the codec needs MCLK restarted, but the driver only reprograms the divider."
+      ],
+      "hot_questions": [
+        "Who is the clock master, and what happens to the stream when the sample rate changes mid-playback?",
+        "How do you serve two I2S streams that need different rates from one PLL?"
+      ],
+      "buzzwords": [
+        "MCLK",
+        "BCLK",
+        "word select",
+        "fractional divider"
+      ],
+      "cn_pain_points": [
+        "codec 做时钟主控，SoC 的 PLL 又凑不出精确的 44.1 kHz，于是每 40 秒漂一个采样。",
+        "MCLK 由 24 MHz 除以 11 得到，不是整数分频，时钟带 3% 抖动，THD 直接翻倍。",
+        "采样率切到 48 kHz 时 codec 需要重启 MCLK，可驱动只改了分频寄存器。"
+      ],
+      "cn_hot_questions": [
+        "谁是时钟主控？播放中途换采样率时数据流怎么处理？",
+        "两路 I2S 要不同采样率，怎么共用一个 PLL？"
+      ]
+    },
+    "resampling artefacts": {
+      "pain_points": [
+        "The resampler's stopband starts at 0.45 times Nyquist, so 19 kHz content folds back into the audible band as a whistle.",
+        "Linear interpolation is fine for voice and audibly gritty on music with content above 16 kHz.",
+        "The resampler adds 3 ms of latency, and your echo canceller's reference is now misaligned by exactly that."
+      ],
+      "hot_questions": [
+        "Do you resample on the host or on the DSP, and what does each cost in latency?",
+        "How do you keep group delay constant when the rate changes mid-stream?"
+      ],
+      "buzzwords": [
+        "anti-alias filter",
+        "group delay",
+        "polyphase",
+        "aliasing fold-back"
+      ],
+      "cn_pain_points": [
+        "重采样器的阻带从 0.45 倍奈奎斯特就开始，19 kHz 的内容折回可听带变成一声口哨。",
+        "线性插值做语音还行，一旦有 16 kHz 以上的音乐内容就明显发毛刺。",
+        "重采样引入 3 ms 延迟，回声消除的参考信号正好错开这么多。"
+      ],
+      "cn_hot_questions": [
+        "重采样放在主机侧还是 DSP 侧？两边延迟代价各是多少？",
+        "码流中途变速时，群延迟怎么保持一致？"
+      ]
+    },
+    "latency budgets": {
+      "pain_points": [
+        "The budget says 20 ms end to end and the stage sum says 19.4, but nobody counted the two frame periods in the pipeline.",
+        "You spend the whole budget on the codec and then discover the I2S FIFO adds one more period.",
+        "The budget was written for wired headphones and the Bluetooth path adds 150 ms that appears in no document."
+      ],
+      "hot_questions": [
+        "Who owns the budget when four teams each add 2 ms and nobody removes any?",
+        "Do you measure from the capture timestamp or from the application's API call?"
+      ],
+      "buzzwords": [
+        "end-to-end latency",
+        "frame period",
+        "FIFO depth",
+        "round trip"
+      ],
+      "cn_pain_points": [
+        "预算写 20 ms 端到端，各环节加起来 19.4 ms，但没人把流水线里那两个帧周期算进去。",
+        "你在 codec 上把预算花干净了，才发现 I2S FIFO 还要再多一个周期。",
+        "预算是按有线耳机写的，蓝牙通路多出 150 ms，任何文档里都查不到。"
+      ],
+      "cn_hot_questions": [
+        "四个团队各加 2 ms、没人肯减，预算归谁负责？",
+        "是从采集时间戳开始算，还是从应用调用接口开始算？"
+      ]
+    },
+    "codec tuning": {
+      "pain_points": [
+        "The tuning is great on the reference headset and muddy on the production driver, which is 4 dB down at 100 Hz.",
+        "The echo canceller's nonlinear residual shows up as a warble on loudspeaker playback and only above 70 percent volume.",
+        "The noise suppressor eats the final consonant of every word, so voice commands fail at the end of sentences."
+      ],
+      "hot_questions": [
+        "Do you tune on the target acoustic load or on a coupler?",
+        "How do you trade music quality against voice clarity inside a single profile?"
+      ],
+      "buzzwords": [
+        "AEC residual",
+        "noise suppression",
+        "acoustic load",
+        "dynamic range compression"
+      ],
+      "cn_pain_points": [
+        "在参考耳机上调得很好，量产喇叭在 100 Hz 少了 4 dB，听起来一片糊。",
+        "回声消除的非线性残余在扬声器外放时表现为颤音，而且只在 70% 以上音量出现。",
+        "降噪把每个词最后的辅音吃掉，语音命令总是在句尾失败。"
+      ],
+      "cn_hot_questions": [
+        "是在目标声学负载上调，还是在仿真耳上调？",
+        "同一套配置里，音乐音质和语音清晰度怎么取舍？"
+      ]
+    },
+    "Kalman tuning": {
+      "pain_points": [
+        "Q was tuned for a stationary sensor and R for a moving one, so the filter is either sluggish or jittery depending on the mode.",
+        "The filter looks great until the innovation gate rejects three updates in a row and the covariance blows up silently.",
+        "You tuned on one unit and the second unit's gyro has 20 percent more bias, so the same Q diverges."
+      ],
+      "hot_questions": [
+        "How do you tune Q and R when you have no ground truth to compare against?",
+        "Do you gate outliers or let the filter absorb them and trust the covariance?"
+      ],
+      "buzzwords": [
+        "process noise",
+        "innovation gate",
+        "covariance",
+        "Mahalanobis distance"
+      ],
+      "cn_pain_points": [
+        "Q 按静止传感器调、R 按运动场景调，结果滤波器在两种模式下不是迟钝就是抖。",
+        "滤波器看着很好，直到新息门限连续拒掉三次更新，协方差悄悄发散。",
+        "在一台样机上调好，第二台陀螺零偏大 20%，同样的 Q 就发散了。"
+      ],
+      "cn_hot_questions": [
+        "没有真值可比对时，Q 和 R 怎么调？",
+        "是加门限剔除离群点，还是让滤波器吸收它们、相信协方差？"
+      ]
+    },
+    "IMU bias drift": {
+      "pain_points": [
+        "Gyro bias moves 0.3 degrees per second from cold to warm, and the attitude estimate integrates that into 10 degrees of yaw error in five minutes.",
+        "The temperature compensation table was measured on one part, and the next batch's curve is visibly different.",
+        "Bias estimation needs the device to be still, and this user never puts it down."
+      ],
+      "hot_questions": [
+        "Do you estimate bias continuously or wait for a stillness detector to fire?",
+        "How do you validate drift over temperature without a rate table?"
+      ],
+      "buzzwords": [
+        "bias instability",
+        "temperature compensation",
+        "stillness detection",
+        "Allan deviation"
+      ],
+      "cn_pain_points": [
+        "陀螺零偏从冷到热变化 0.3 度每秒，姿态解算五分钟就积出 10 度航向误差。",
+        "温补表是在一颗器件上测的，下一批的曲线肉眼可见不一样。",
+        "零偏估计要求设备静止，而这个用户从来不放下来。"
+      ],
+      "cn_hot_questions": [
+        "零偏是持续估计，还是等静止检测触发？",
+        "没有转台，温度漂移怎么验证？"
+      ]
+    },
+    "time sync": {
+      "pain_points": [
+        "PTP syncs to 200 ns on the bench switch and to 40 microseconds across the customer's network because one switch lacks transparent clocking.",
+        "The timestamp is taken in software after the interrupt, so the jitter of your own handler is inside every measurement.",
+        "Master and slave disagree about the epoch after a reboot and every log is silently off by 12 seconds."
+      ],
+      "hot_questions": [
+        "Hardware timestamping or software, and what resolution do you actually need?",
+        "How do you detect that sync has degraded without a second reference?"
+      ],
+      "buzzwords": [
+        "PTP",
+        "transparent clock",
+        "hardware timestamp",
+        "grandmaster"
+      ],
+      "cn_pain_points": [
+        "台架交换机上 PTP 同步到 200 ns，客户网络里变成 40 微秒，因为中间有一台交换机不做透明时钟。",
+        "时间戳是中断后在软件里打的，你自己 handler 的抖动就进入了每一次测量。",
+        "重启后主从对 epoch 的理解不一致，所有日志都默默偏了 12 秒。"
+      ],
+      "cn_hot_questions": [
+        "用硬件时间戳还是软件，实际需要多高的分辨率？",
+        "没有第二路参考，怎么发现同步已经悄悄退化？"
+      ]
+    },
+    "calibration rigs": {
+      "pain_points": [
+        "The rig's reference is a 40 dollar sensor with no certificate, so your calibration is only as good as an uncalibrated reference.",
+        "The fixture holds the DUT with 0.5 mm of play, so its repeatability is worse than the parameter being calibrated.",
+        "The rig runs 200 units a shift and drifts 1.5 percent over the shift because the enclosure warms up."
+      ],
+      "hot_questions": [
+        "What do you calibrate against, and how do you know the reference has not drifted?",
+        "How do you keep throughput when settle time is 8 seconds per unit?"
+      ],
+      "buzzwords": [
+        "reference standard",
+        "repeatability",
+        "fixture repeatability",
+        "golden unit"
+      ],
+      "cn_pain_points": [
+        "工装的基准是一颗四十块钱、没有证书的传感器，你的校准精度不会好过这个没校准的基准。",
+        "夹具夹持 DUT 有 0.5 mm 松动，重复性比你要校准的那个参数还差。",
+        "一个班跑 200 台，随着腔内温度上升，整班漂移 1.5%。"
+      ],
+      "cn_hot_questions": [
+        "拿什么做校准基准？怎么知道基准本身没漂？",
+        "单台稳定时间 8 秒，产能怎么保住？"
+      ]
+    },
+    "MQTT QoS": {
+      "pain_points": [
+        "QoS 1 duplicates arrive after a reconnect and your command handler unlocks the door twice.",
+        "The broker's session expiry is zero, so every reconnect loses the subscription and the device goes deaf without an error.",
+        "QoS 2 is meant to be exactly once and costs four round trips, so 1 Hz telemetry backs up behind a command."
+      ],
+      "hot_questions": [
+        "Do you design for at-least-once and make every handler idempotent?",
+        "What is your keepalive versus battery tradeoff on a sleepy device?"
+      ],
+      "buzzwords": [
+        "QoS 1",
+        "clean session",
+        "retained message",
+        "keepalive"
+      ],
+      "cn_pain_points": [
+        "重连之后 QoS 1 的重复消息到了，你的指令处理把门开了两次。",
+        "broker 的会话保留设成 0，每次重连都丢订阅，设备静默失聪却没有任何报错。",
+        "QoS 2 号称精确一次，但每条要四个来回，1 Hz 的遥测全堵在一条指令后面。"
+      ],
+      "cn_hot_questions": [
+        "是按至少一次设计、把所有处理做成幂等，还是硬追精确一次？",
+        "低功耗设备上 keepalive 和电池怎么平衡？"
+      ]
+    },
+    "OTA rollback": {
+      "pain_points": [
+        "Rollback works when the image fails to verify and fails when the new image boots but the radio never comes up, so you get a brick that reports healthy.",
+        "The bootloader's rollback counter and the application's version check disagree, so a rolled-back device retries the bad image forever.",
+        "Rollback resets the configuration partition, and the user loses pairing and Wi-Fi credentials along with the bad firmware."
+      ],
+      "hot_questions": [
+        "What is your health check for the new firmware actually works, not merely boots?",
+        "How much flash goes to keeping two full images plus the bootloader?"
+      ],
+      "buzzwords": [
+        "A/B partition",
+        "rollback counter",
+        "health check",
+        "image verification"
+      ],
+      "cn_pain_points": [
+        "镜像校验失败能回滚，但新镜像起来了射频却没起来就不回滚，于是你得到一台自称健康的砖。",
+        "bootloader 的回滚计数和应用里的版本检查互相矛盾，被回滚的设备会永远重试那个坏镜像。",
+        "回滚会清掉配置分区，用户在退回旧固件的同时丢了配对和 Wi-Fi 凭据。"
+      ],
+      "cn_hot_questions": [
+        "判断新固件能用而不是仅仅能启动，你们用什么健康检查？",
+        "两份完整镜像加 bootloader，要占掉多少 flash？"
+      ]
+    },
+    "provisioning flows": {
+      "pain_points": [
+        "The device needs credentials before it has a network, and the app's BLE provisioning only works on the phone model the developer happened to own.",
+        "The provisioning SSID contains the device MAC and support has to read it to a customer over the phone, which nobody types correctly.",
+        "The flow times out at 60 seconds and the device falls back to AP mode, but the user's phone has already left the setup screen."
+      ],
+      "hot_questions": [
+        "BLE, soft AP, or a QR code printed on the label?",
+        "How do you recover a device that was provisioned onto the wrong network?"
+      ],
+      "buzzwords": [
+        "soft AP",
+        "BLE provisioning",
+        "QR onboarding",
+        "claim code"
+      ],
+      "cn_pain_points": [
+        "设备没有网络之前就要先有凭据，而 App 的 BLE 配网只在开发者恰好用的那款手机上有效。",
+        "配网热点名里带着设备 MAC，客服只能电话里念给客户听，没人能一次念对。",
+        "配网 60 秒超时回落到 AP 模式，可用户的手机早就离开设置页面了。"
+      ],
+      "cn_hot_questions": [
+        "用 BLE 配网、软 AP，还是标签上印二维码？",
+        "设备被配到错误的网络上，怎么救回来？"
+      ]
+    },
+    "fleet telemetry": {
+      "pain_points": [
+        "The fleet sends 40 fields every 10 seconds and 90 percent of them never change, so you pay monthly for a stream of constants.",
+        "The schema gains a field and old firmware silently drops it, so the dashboard shows zeros indistinguishable from real values.",
+        "One firmware build reports temperature in millidegrees and the rest in degrees, and the anomaly alert fires for a week before anyone notices."
+      ],
+      "hot_questions": [
+        "Do you send deltas or full snapshots?",
+        "How do you find a misbehaving unit without pulling logs from every device?"
+      ],
+      "buzzwords": [
+        "telemetry schema",
+        "delta encoding",
+        "deadband",
+        "device shadow"
+      ],
+      "cn_pain_points": [
+        "整批设备每 10 秒上报 40 个字段，其中 90% 从不变化，你每个月都在为一条常量流付费。",
+        "schema 加了字段，旧固件默默丢弃，仪表盘上的 0 和真实值区分不开。",
+        "某个固件版本用毫度上报温度、其余用度，异常告警响了一周才有人发现。"
+      ],
+      "cn_hot_questions": [
+        "是传增量还是传全量快照？",
+        "不逐台拉日志，怎么定位那一台行为异常的设备？"
+      ]
+    },
+    "chain of trust": {
+      "pain_points": [
+        "The boot ROM verifies the first stage and the second stage verifies nothing, so the chain ends wherever it was convenient.",
+        "The signature check passes on a revoked key because the revocation list lives inside the image being verified.",
+        "The secure boot fuse is one-time and you blow it on the pilot batch before the production key ceremony has been rehearsed."
+      ],
+      "hot_questions": [
+        "Where does the chain actually end: kernel, application, or model weights?",
+        "How do you rotate a key without a field return programme?"
+      ],
+      "buzzwords": [
+        "secure boot",
+        "root of trust",
+        "signature verification",
+        "eFuse"
+      ],
+      "cn_pain_points": [
+        "boot ROM 校验第一阶段，第二阶段什么都不校验，信任链就断在方便的地方。",
+        "已吊销的密钥还能通过校验，因为吊销列表就在被校验的那个镜像里。",
+        "安全启动的熔丝是一次性的，你在量产密钥流程还没演练过时就把它烧在了试产批次上。"
+      ],
+      "cn_hot_questions": [
+        "信任链到底到哪为止：内核、应用，还是模型权重？",
+        "不做返厂，怎么轮换密钥？"
+      ]
+    },
+    "key provisioning": {
+      "pain_points": [
+        "The private key is generated inside the secure element and the certificate is signed by a CA whose batch process takes six weeks.",
+        "The key is unique per device and the factory's programming station logs it into a shared spreadsheet.",
+        "All the dev units share one key, and you cannot tell which units are the dev ones until an audit finds them."
+      ],
+      "hot_questions": [
+        "Do you inject keys at the contract manufacturer or at final assembly?",
+        "How do you prove a key never left the secure element?"
+      ],
+      "buzzwords": [
+        "secure element",
+        "key ceremony",
+        "device certificate",
+        "HSM"
+      ],
+      "cn_pain_points": [
+        "私钥在安全元件内部生成，证书却要由一家 CA 按批次签，一个批次六周。",
+        "每台设备的密钥都不同，而工厂烧录工位把它记进了一张共享表格。",
+        "所有开发样机共用一个密钥，直到审计点名之前你都不知道哪些是开发机。"
+      ],
+      "cn_hot_questions": [
+        "密钥是在代工厂注入，还是在总装环节注入？",
+        "怎么证明密钥从未离开过安全元件？"
+      ]
+    },
+    "anti-rollback counters": {
+      "pain_points": [
+        "The counter lives in OTP and you have 32 burn slots for a product with a five-year update cadence.",
+        "The counter is in flash and a power loss during the increment leaves it erased, which bricks the device.",
+        "The counter check sits in the application while the bootloader does not enforce it, so a downgrade attack skips the check entirely."
+      ],
+      "hot_questions": [
+        "Monotonic counter in OTP or in secure flash?",
+        "What happens when counter and image disagree after an interrupted update?"
+      ],
+      "buzzwords": [
+        "monotonic counter",
+        "OTP",
+        "downgrade attack",
+        "version floor"
+      ],
+      "cn_pain_points": [
+        "计数器在 OTP 里，只有 32 个烧写位，而这个产品要维护五年。",
+        "计数器放在 flash 里，递增过程中掉电就被擦成空白，设备直接变砖。",
+        "计数检查在应用层，bootloader 根本不执行，降级攻击完全绕开检查。"
+      ],
+      "cn_hot_questions": [
+        "单调计数器放 OTP 还是放安全 flash？",
+        "升级中断后计数器和镜像对不上，怎么处理？"
+      ]
+    },
+    "attestation": {
+      "pain_points": [
+        "The attestation quote is only as fresh as the nonce the server sent, and the device answers with a cached one from the last session.",
+        "The measurement covers the bootloader but not the application, so a modified app still attests clean.",
+        "The verifier's reference values are updated by hand, so every legitimate firmware release fails attestation for a full day."
+      ],
+      "hot_questions": [
+        "What do you measure: the image hash, the configuration, or both?",
+        "How do you handle attestation on a device that stays offline for weeks?"
+      ],
+      "buzzwords": [
+        "remote attestation",
+        "PCR",
+        "nonce freshness",
+        "reference values"
+      ],
+      "cn_pain_points": [
+        "远程证明的引用值只和服务器发来的 nonce 一样新，而设备用上一次会话缓存的 nonce 应答。",
+        "度量覆盖了 bootloader 却没覆盖应用，被改过的应用照样证明通过。",
+        "校验端的参考值靠人工更新，于是每次正常发版都要挂一整天的证明失败。"
+      ],
+      "cn_hot_questions": [
+        "度量对象是镜像哈希、配置，还是两者都算？",
+        "设备离线好几周，证明怎么做？"
+      ]
+    },
+    "logic-analyser captures": {
+      "pain_points": [
+        "Eight channels are enough until you need clock, chip select, both data lines, a trigger, and the reset line at the same time.",
+        "The capture is 200 ms deep at 100 MS/s and the bug appears four seconds after boot.",
+        "The probe's ground lead is 10 cm long, so the 50 MHz SPI looks like it has ringing that does not exist on the board."
+      ],
+      "hot_questions": [
+        "Do you trigger on protocol decode or on an analog threshold?",
+        "How do you correlate a logic capture with the firmware's trace timeline?"
+      ],
+      "buzzwords": [
+        "sample depth",
+        "protocol decode",
+        "ground lead",
+        "trigger condition"
+      ],
+      "cn_pain_points": [
+        "八个通道本来够用，直到你要同时看时钟、片选、两根数据线、触发信号和复位。",
+        "100 MS/s 下只能存 200 ms，而 bug 在启动四秒之后才出现。",
+        "探头地线有 10 cm，50 MHz 的 SPI 看上去全是振铃，而板子上根本没有。"
+      ],
+      "cn_hot_questions": [
+        "触发是按协议解码结果，还是按模拟门限？",
+        "逻辑分析仪抓到的波形怎么和固件的 trace 时间线对齐？"
+      ]
+    },
+    "HIL rigs": {
+      "pain_points": [
+        "The rig simulates the sensor and the ECU boots, but the model's 1 ms step does not match real bus timing so the plausibility checks fail.",
+        "The rig works for one ECU variant and there are seven, each with a different pinout and fault injection matrix.",
+        "The failing test is flaky, and the flakiness is a USB latency spike in the rig, not anything in the firmware."
+      ],
+      "hot_questions": [
+        "How do you keep the plant model in sync with the firmware's I/O layer?",
+        "What fraction of your regression suite can run unattended overnight?"
+      ],
+      "buzzwords": [
+        "plant model",
+        "fault injection",
+        "restbus simulation",
+        "real-time step"
+      ],
+      "cn_pain_points": [
+        "台架把传感器仿真出来了，ECU 也能启动，可模型的 1 ms 步长和真实总线时序对不上，合理性检查全挂。",
+        "台架只适配一种 ECU 变体，而一共七种，每种针脚定义和故障注入矩阵都不同。",
+        "那个失败用例时好时坏，而抖动来源是台架的 USB 延迟尖峰，跟固件毫无关系。"
+      ],
+      "cn_hot_questions": [
+        "被控对象模型怎么和固件的 I/O 层保持同步？",
+        "回归测试里有多大比例能整夜无人值守跑完？"
+      ]
+    },
+    "hardware CI": {
+      "pain_points": [
+        "The runners are six boards on a shelf, and the one behind a flaky USB hub fails 30 percent of jobs so everyone reruns until green.",
+        "CI flashes identical firmware to every board, so a board-specific timing bug never reproduces there.",
+        "One test needs a physical button press and there is no actuator, so that suite is permanently skipped in CI."
+      ],
+      "hot_questions": [
+        "How do you power-cycle and recover a board that has hung mid-test?",
+        "Do you pin a job to a specific board or let it float across the pool?"
+      ],
+      "buzzwords": [
+        "self-hosted runner",
+        "board farm",
+        "power cycling",
+        "flaky test"
+      ],
+      "cn_pain_points": [
+        "跑测试的就是架子上六块板，其中一块的 USB hub 有问题，30% 的任务失败，大家就反复重跑到绿。",
+        "CI 给每块板烧同一份固件，于是板级时序差异引起的 bug 在那里永远复现不了。",
+        "有个用例需要人按一下实体按键，没有执行机构，这个套件在 CI 里被永久跳过。"
+      ],
+      "cn_hot_questions": [
+        "板子跑挂了怎么断电重启并恢复？",
+        "任务是指定绑到某块板，还是在板池里浮动？"
+      ]
+    },
+    "fixture design": {
+      "pain_points": [
+        "The pogo pins align to 0.5 mm pads and the operator loads 400 boards a shift, so alignment drifts by lunchtime.",
+        "The fixture's ground return is a single pin for a 3 A test, so the voltage drop makes every measurement read low.",
+        "The fixture passes the golden board and fails good boards because the RF shield can's tolerance changes the antenna coupling."
+      ],
+      "hot_questions": [
+        "How do you keep contact resistance stable over 100k insertions?",
+        "Do you test the DUT with the antenna coupled or radiated?"
+      ],
+      "buzzwords": [
+        "pogo pin",
+        "contact resistance",
+        "Kelvin connection",
+        "golden board"
+      ],
+      "cn_pain_points": [
+        "探针对的是 0.5 mm 焊盘，操作员一个班装 400 块板，到中午对位就偏了。",
+        "夹具的地回流只用一根针，测试电流 3 A，压降让每一次测量都偏低。",
+        "夹具能过金板却把好板判死，因为屏蔽罩的公差改变了天线耦合。"
+      ],
+      "cn_hot_questions": [
+        "十万次插拔之后接触电阻怎么保持稳定？",
+        "DUT 是耦合测还是辐射测？"
+      ]
+    },
+    "prompt pipelines": {
+      "pain_points": [
+        "The prompt works until the model updates and your few-shot examples start getting copied verbatim into the output.",
+        "The pipeline has five stages and any one can silently truncate, so the failure surfaces as a vague final answer three stages later.",
+        "Your JSON output parses 97 percent of the time and the other 3 percent crashes the job with no record of the raw response."
+      ],
+      "hot_questions": [
+        "Do you retry, repair the JSON, or fall back to a stricter schema?",
+        "How do you version a prompt so a bad change can be rolled back in minutes?"
+      ],
+      "buzzwords": [
+        "few-shot",
+        "structured output",
+        "prompt versioning",
+        "chain of stages"
+      ],
+      "cn_pain_points": [
+        "提示词本来好用，模型一更新，你的少样本示例开始被原样抄进输出里。",
+        "流水线有五段，任何一段都可能悄悄截断，故障表现为三个阶段之后一句含糊的最终答案。",
+        "JSON 输出 97% 能解析，剩下 3% 直接把任务搞崩，而原始响应没有任何地方留存。"
+      ],
+      "cn_hot_questions": [
+        "是重试、修复 JSON，还是降级到更严格的 schema？",
+        "提示词怎么做版本，坏改动能在几分钟内回滚？"
+      ]
+    },
+    "tool calling": {
+      "pain_points": [
+        "The model picks the right tool and passes the argument as a string where the schema says integer, and the call fails after two retries.",
+        "Two tools have overlapping descriptions, so the model alternates between them run to run and your evals swing 15 percent.",
+        "The tool returns 8 KB and the model ignores the second half, so the answer is built on truncated data nobody flagged."
+      ],
+      "hot_questions": [
+        "Do you flatten the tools or nest them under a router tool?",
+        "How do you make a tool error legible enough that the model retries instead of apologising?"
+      ],
+      "buzzwords": [
+        "function schema",
+        "argument validation",
+        "tool router",
+        "retry policy"
+      ],
+      "cn_pain_points": [
+        "模型选对了工具，却把本该是整数的参数当成字符串传进去，重试两次后调用直接失败。",
+        "两个工具的描述有重叠，模型每次跑都在两者之间摇摆，评测分数波动 15%。",
+        "工具返回 8 KB，模型只读了前一半，答案建立在被截断的数据上，而且没人标记这件事。"
+      ],
+      "cn_hot_questions": [
+        "工具是平铺，还是收在一个路由工具下面？",
+        "工具报错怎么写，模型才会重试而不是道歉了事？"
+      ]
+    },
+    "eval harnesses": {
+      "pain_points": [
+        "The eval set is 40 examples the team wrote, so a change that fixes one and breaks three looks like noise.",
+        "The judge is the same model family as the system under test, so it prefers its own phrasing and the scores inflate.",
+        "The harness reruns the same examples and gets different numbers because temperature is not pinned on the code path that actually matters."
+      ],
+      "hot_questions": [
+        "How many examples before a 3-point difference means anything?",
+        "Do you grade with a rubric or pairwise against a baseline?"
+      ],
+      "buzzwords": [
+        "rubric grading",
+        "pairwise comparison",
+        "eval set drift",
+        "self-preference bias"
+      ],
+      "cn_pain_points": [
+        "评测集只有团队自己写的 40 条，改一版修好一条搞坏三条，看上去就像噪声。",
+        "打分模型和被测系统是同一家族，它偏爱自己的措辞，分数整体虚高。",
+        "同一批样例重跑分数不一样，因为真正起作用的那条代码路径没把 temperature 固定住。"
+      ],
+      "cn_hot_questions": [
+        "要多少条样例，3 分的差距才算显著？",
+        "是按评分表打分，还是和基线做两两对比？"
+      ]
+    },
+    "context budgeting": {
+      "pain_points": [
+        "The system prompt, tool schemas, and retrieved documents consume 60 percent of the window before the user has typed anything.",
+        "Truncation is silent and drops the middle of the document, which is exactly where the answer was.",
+        "Long sessions degrade and the model forgets a constraint it acknowledged ten turns earlier."
+      ],
+      "hot_questions": [
+        "Do you summarise, retrieve, or drop the oldest turns?",
+        "How do you budget output tokens when the response is a long code block?"
+      ],
+      "buzzwords": [
+        "context window",
+        "token budget",
+        "sliding window",
+        "retrieval budget"
+      ],
+      "cn_pain_points": [
+        "用户还没打字，系统提示、工具 schema 和召回文档就已经吃掉 60% 的上下文窗口。",
+        "截断是静默的，而且砍掉的是文档中段，答案恰好就在那里。",
+        "长会话质量下滑，模型十轮前还确认过的约束现在完全忘了。"
+      ],
+      "cn_hot_questions": [
+        "是做摘要、做检索，还是直接丢掉最早的那几轮？",
+        "回复是一大段代码时，输出 token 怎么预留预算？"
+      ]
+    },
+    "quantisation accuracy": {
+      "pain_points": [
+        "INT8 is fine on the benchmark and drops 12 points on the tail of the distribution that never made it into the calibration set.",
+        "The loss is concentrated in one layer, and re-quantising just that layer to FP16 costs 15 percent of the speedup you needed.",
+        "The calibration set is 200 images from one scene, so every activation range is wrong for the other 90 percent of the world."
+      ],
+      "hot_questions": [
+        "Per-tensor or per-channel, and does the difference show on your layers or only on the benchmark?",
+        "How do you catch a quantisation regression before the release, not after the field reports?"
+      ],
+      "buzzwords": [
+        "INT8",
+        "calibration set",
+        "per-channel scaling",
+        "activation range"
+      ],
+      "cn_pain_points": [
+        "INT8 在基准集上很好看，却在没进校准集的那条长尾分布上掉了 12 个点。",
+        "精度损失集中在一个层，可把那一层改回 FP16 要吃掉 15% 的加速比。",
+        "校准集是同一个场景的 200 张图，于是所有激活范围对其余 90% 的世界都是错的。"
+      ],
+      "cn_hot_questions": [
+        "按张量量化还是按通道量化？这个差别在你们的层上看得出来，还是只在基准上？",
+        "量化回退怎么在发版前发现，而不是等现场反馈？"
+      ]
+    },
+    "dataset labelling": {
+      "pain_points": [
+        "Annotators disagree on 20 percent of the boundary cases and nobody wrote a rule for the ambiguous ones.",
+        "The taxonomy has 14 classes and two of them are indistinguishable at the resolution the model actually sees.",
+        "One annotator worked the weekend shift and their batches carry a systematic bias that shows up as a class-level accuracy dip."
+      ],
+      "hot_questions": [
+        "How do you measure annotator agreement without slowing the pipeline to a crawl?",
+        "Do you fix the labels or fix the taxonomy?"
+      ],
+      "buzzwords": [
+        "inter-annotator agreement",
+        "label taxonomy",
+        "adjudication",
+        "edge case policy"
+      ],
+      "cn_pain_points": [
+        "标注员对 20% 的边界样本意见不一致，而模糊情况的规则根本没人写。",
+        "分类体系有 14 个类别，其中两个在模型实际看到的分辨率下无法区分。",
+        "有个标注员上了周末班，他那批数据带着系统性偏差，最后表现为某个类别的准确率凹陷。"
+      ],
+      "cn_hot_questions": [
+        "怎么在不拖慢流水线的前提下衡量标注一致性？",
+        "是去修标注，还是去修分类体系？"
+      ]
+    },
+    "edge latency": {
+      "pain_points": [
+        "p50 is 12 ms and p99 is 90 ms because the first inference after a camera frame includes a page fault on the model weights.",
+        "Latency is fine until the thermal governor kicks in at minute eight of every session.",
+        "The benchmark measures the model and ignores the 18 ms of preprocessing between sensor and tensor."
+      ],
+      "hot_questions": [
+        "Do you report p50 or p99 to the product team, and who defends the number?",
+        "How do you keep latency stable when the OS decides to run a background sync mid-inference?"
+      ],
+      "buzzwords": [
+        "p99",
+        "tail latency",
+        "preprocessing cost",
+        "warm-up inference"
+      ],
+      "cn_pain_points": [
+        "p50 是 12 ms，p99 是 90 ms，因为相机出帧后的第一次推理要触发模型权重的缺页。",
+        "延迟本来没问题，可每次会话到第八分钟温控就开始介入。",
+        "基准只测了模型，把传感器到张量之间那 18 ms 的预处理完全忽略。"
+      ],
+      "cn_hot_questions": [
+        "给产品团队报 p50 还是 p99？这个数字谁来兜？",
+        "系统在推理中途决定跑一次后台同步，延迟怎么稳住？"
+      ]
+    },
+    "tracking drift": {
+      "pain_points": [
+        "The tracker holds the box for 200 frames after the object is gone and the confidence never drops below 0.6.",
+        "Drift accumulates because the template updates on every frame, including the frames where the detection was wrong.",
+        "The ID switches when two objects cross and never switches back."
+      ],
+      "hot_questions": [
+        "Do you update the template every frame or only on confident frames?",
+        "How do you measure drift on a 30-second clip without a per-frame ground truth?"
+      ],
+      "buzzwords": [
+        "template update",
+        "ID switch",
+        "IoU threshold",
+        "appearance model"
+      ],
+      "cn_pain_points": [
+        "目标都走了 200 帧，跟踪框还挂着，置信度从没掉到 0.6 以下。",
+        "漂移是累积出来的，因为模板每帧都更新，包括检测本来就错的那几帧。",
+        "两个目标交叉时 ID 就换，而且再也换不回来。"
+      ],
+      "cn_hot_questions": [
+        "模板是每帧更新，还是只在置信帧上更新？",
+        "一段 30 秒的片段、没有逐帧真值，漂移怎么量化？"
+      ]
+    },
+    "NPU delegates": {
+      "pain_points": [
+        "The delegate supports 60 percent of the graph, so the rest falls back to CPU and the handoff costs more than the accelerated part saves.",
+        "The delegate emits NHWC while the next op expects NCHW, so there is a transpose at every partition boundary.",
+        "The model works on the reference SDK version, and the delegate's supported op list changed in the version the device actually ships."
+      ],
+      "hot_questions": [
+        "How do you read the partition report and decide which op is worth rewriting?",
+        "Is a single CPU fallback op acceptable, or does it serialise the whole pipeline?"
+      ],
+      "buzzwords": [
+        "delegate",
+        "partition report",
+        "op fallback",
+        "layout transpose"
+      ],
+      "cn_pain_points": [
+        "加速后端只支持整图 60% 的算子，剩下的回落到 CPU，交接开销比加速省下的还多。",
+        "后端输出 NHWC，下一个算子要 NCHW，于是每个分区边界上都要插一次转置。",
+        "模型在参考 SDK 版本上能跑，而设备实际出货的版本里后端支持的算子清单已经变了。"
+      ],
+      "cn_hot_questions": [
+        "分区报告怎么看，才能判断哪个算子值得自己重写？",
+        "只有一个算子回落 CPU 可以接受吗，还是它会把整条流水线串行化？"
+      ]
+    },
+    "model pruning": {
+      "pain_points": [
+        "Structured pruning gives a real speedup and costs 4 points of mAP, and fine-tuning never recovers the last two.",
+        "The pruned model is sparse and the runtime has no sparse kernels, so the win exists only in the report.",
+        "You prune 30 percent of the channels, accuracy holds on validation, then collapses on a different camera."
+      ],
+      "hot_questions": [
+        "Do you prune before or after quantisation?",
+        "How do you decide which layer can afford 40 percent sparsity?"
+      ],
+      "buzzwords": [
+        "structured pruning",
+        "channel importance",
+        "sparse kernel",
+        "fine-tune schedule"
+      ],
+      "cn_pain_points": [
+        "结构化剪枝确实提速了，mAP 掉 4 个点，而微调怎么都补不回最后 2 个点。",
+        "剪完的模型是稀疏的，可推理引擎根本没有稀疏算子，收益只存在于报告里。",
+        "剪掉 30% 通道后验证集精度没掉，换一颗摄像头就崩了。"
+      ],
+      "cn_hot_questions": [
+        "剪枝放在量化之前还是之后？",
+        "怎么判断哪一层能承受 40% 的稀疏度？"
+      ]
+    },
+    "on-device tuning": {
+      "pain_points": [
+        "You tune on 200 clips from one user and the model overfits to that room's reverberation.",
+        "The feedback signal is a thumbs up that 0.4 percent of users press, dominated by the ones who enjoy pressing buttons.",
+        "The tuning run needs 40 minutes of device time and the battery dies at 30."
+      ],
+      "hot_questions": [
+        "Do you personalise the last layer or the input normalisation?",
+        "How do you stop an on-device update from making one user measurably worse?"
+      ],
+      "buzzwords": [
+        "on-device learning",
+        "personalisation layer",
+        "feedback loop",
+        "catastrophic forgetting"
+      ],
+      "cn_pain_points": [
+        "你在一个用户的 200 段录音上调，模型很快就过拟合了他那间房的混响。",
+        "唯一的反馈是点赞，只有 0.4% 的用户会按，而且集中在本来就爱按按钮的那批人身上。",
+        "一次调优要占用设备 40 分钟，电池到 30% 就撑不住了。"
+      ],
+      "cn_hot_questions": [
+        "个性化是改最后一层，还是改输入归一化？",
+        "端上更新把某个用户的效果变差了，怎么防止？"
+      ]
+    },
+    "memory ceilings": {
+      "pain_points": [
+        "The model fits in 220 MB and the runtime's arena allocator demands 260 because it never reuses intermediate buffers.",
+        "The peak sits at the concat op, and the graph optimiser's fusion changes that peak by 30 MB between versions.",
+        "The OS kills you at 300 MB and your profile says 280, but the profile never counted the camera's own buffers."
+      ],
+      "hot_questions": [
+        "Do you plan the arena by hand or trust the runtime's planner?",
+        "What is your budget split between the model and the rest of the app?"
+      ],
+      "buzzwords": [
+        "arena allocator",
+        "peak RSS",
+        "buffer reuse",
+        "memory plan"
+      ],
+      "cn_pain_points": [
+        "模型本身 220 MB 装得下，运行时的 arena 分配器却要 260 MB，因为中间缓冲从不复用。",
+        "内存峰值出现在 concat 那个算子，而图优化的融合策略一变，峰值就差 30 MB。",
+        "系统在 300 MB 就杀进程，你的 profile 说 280 MB，可那份 profile 没算相机自己的缓冲。"
+      ],
+      "cn_hot_questions": [
+        "内存池是手工规划，还是交给运行时的规划器？",
+        "模型和 App 其余部分的内存预算怎么分？"
+      ]
+    },
+    "editor workflows": {
+      "pain_points": [
+        "Format-on-save takes 900 ms on a 3k-line file and the cursor jumps to the top after every save.",
+        "The language server indexes the whole monorepo on open, so the first completion takes 40 seconds.",
+        "Your keybinding collides with the OS shortcut and only on the platform you do not develop on."
+      ],
+      "hot_questions": [
+        "Do you run the language server per project or per file?",
+        "How do you keep the editor fast when the repo has 400k files?"
+      ],
+      "buzzwords": [
+        "LSP",
+        "format on save",
+        "indexing",
+        "keymap"
+      ],
+      "cn_pain_points": [
+        "三千行的文件保存时格式化要 900 ms，而且每次保存光标都跳回文件开头。",
+        "语言服务器一打开就索引整个单仓，第一次补全要等 40 秒。",
+        "你的快捷键和系统快捷键冲突，而且只在你平时不开发的那个平台上冲突。"
+      ],
+      "cn_hot_questions": [
+        "语言服务器是按工程起一个，还是按文件起？",
+        "仓库有 40 万个文件，编辑器怎么还能保持流畅？"
+      ]
+    },
+    "build caching": {
+      "pain_points": [
+        "Cache hit rate is 12 percent because the build embeds a timestamp and a git hash in every artifact.",
+        "The remote cache keys on absolute paths, so nothing hits between CI and a developer's machine.",
+        "The cache is correct until someone changes a compiler flag inside a wrapper script the build system does not track."
+      ],
+      "hot_questions": [
+        "What goes into your cache key, and how do you prove the key is complete?",
+        "Do you cache the link step or only compilation?"
+      ],
+      "buzzwords": [
+        "cache key",
+        "remote cache",
+        "hermetic build",
+        "action graph"
+      ],
+      "cn_pain_points": [
+        "缓存命中率只有 12%，因为构建把时间戳和 git hash 写进了每个产物。",
+        "远程缓存按绝对路径做 key，于是 CI 和开发者机器之间一条都命中不了。",
+        "缓存本来是对的，直到有人改了某个包装脚本里的编译参数，而构建系统根本不跟踪那个脚本。"
+      ],
+      "cn_hot_questions": [
+        "cache key 里都放了什么？怎么证明这个 key 是完备的？",
+        "只缓存编译，还是连链接也缓存？"
+      ]
+    },
+    "debugger UX": {
+      "pain_points": [
+        "The breakpoint is set in an optimised build and the variable is optimised out, which makes the debugger look broken.",
+        "Stepping through an async runtime jumps between three stacks and you lose the task you actually cared about.",
+        "The watch window re-evaluates 200 expressions on every step, so each step takes four seconds."
+      ],
+      "hot_questions": [
+        "Do you debug at -O0 and accept that the timing differs from what ships?",
+        "How do you inspect state that only exists in a release build?"
+      ],
+      "buzzwords": [
+        "optimised out",
+        "async stack",
+        "conditional breakpoint",
+        "watch expression"
+      ],
+      "cn_pain_points": [
+        "断点打在优化过的构建里，变量显示被优化掉了，看起来就像调试器坏了。",
+        "单步走进异步运行时会在三个调用栈之间跳，你想跟的那个任务直接跟丢。",
+        "监视窗口每次单步都重算 200 个表达式，走一步要四秒。"
+      ],
+      "cn_hot_questions": [
+        "是在 -O0 下调试、接受和出货版本的时序差异，还是别的办法？",
+        "只存在于发布版里的状态怎么查看？"
+      ]
+    },
+    "monorepo tooling": {
+      "pain_points": [
+        "The affected graph misses a dependency declared through a config file, so CI skips the very package that breaks.",
+        "The full build is 40 minutes and the incremental one is 6, but nobody trusts the incremental one after it shipped a stale artifact once.",
+        "The lockfile is shared, so every branch conflicts in the same 200 lines."
+      ],
+      "hot_questions": [
+        "Do you pin the toolchain per package or per repo?",
+        "How do you keep CI time flat as the repo doubles in size?"
+      ],
+      "buzzwords": [
+        "affected graph",
+        "task runner",
+        "lockfile",
+        "workspace"
+      ],
+      "cn_pain_points": [
+        "影响面分析漏掉了一个通过配置文件声明的依赖，于是 CI 正好跳过了会坏的那个包。",
+        "全量构建 40 分钟、增量 6 分钟，可增量那次出过一次陈旧产物之后，就没人再信它。",
+        "锁文件是全仓共享的，于是每个分支都在同样的 200 行上冲突。"
+      ],
+      "cn_hot_questions": [
+        "工具链是按包锁定，还是按仓库锁定？",
+        "仓库规模翻倍，CI 时长怎么保持不涨？"
+      ]
+    },
+    "threat modelling": {
+      "pain_points": [
+        "The model lists 40 threats and 35 are an attacker with physical access, so triage produces nothing anyone can schedule.",
+        "The diagram is two years old and the data flow it describes has already been replaced by a message queue.",
+        "The highest-risk item is a debug interface that ships enabled, and it has no owning team."
+      ],
+      "hot_questions": [
+        "Do you threat-model per feature or per system?",
+        "How do you keep the model alive after the design review ends?"
+      ],
+      "buzzwords": [
+        "STRIDE",
+        "trust boundary",
+        "attack surface",
+        "data flow diagram"
+      ],
+      "cn_pain_points": [
+        "威胁清单列了 40 条，其中 35 条都是物理接触攻击者，评审会开完拿不出一条能排期的动作。",
+        "那张数据流图是两年前的，它描述的路径早被一个消息队列取代了。",
+        "风险最高的一项是个出厂就打开的调试接口，而它没有归属团队。"
+      ],
+      "cn_hot_questions": [
+        "威胁建模是按功能做，还是按系统做？",
+        "设计评审结束之后，模型怎么继续活下去？"
+      ]
+    },
+    "fuzzing": {
+      "pain_points": [
+        "The fuzzer spends 90 percent of its time in the parser's error path and finds the same null dereference in four spellings.",
+        "The corpus is 3 GB and coverage plateaus at 61 percent because the input format requires a valid checksum.",
+        "The crash is a 4 GB allocation, which is a finding and also not something anyone can exploit."
+      ],
+      "hot_questions": [
+        "Do you fuzz the parser or the protocol state machine?",
+        "How do you turn a crash into a fixable ticket without a 200-line reproduction?"
+      ],
+      "buzzwords": [
+        "coverage guidance",
+        "corpus",
+        "seed mutation",
+        "sanitiser"
+      ],
+      "cn_pain_points": [
+        "模糊测试 90% 的时间都耗在解析器的错误分支里，同一个空指针解引用被它以四种写法重复发现。",
+        "语料有 3 GB，覆盖率停在 61%，因为输入格式要求带一个合法校验和。",
+        "崩溃是一次 4 GB 的内存申请，算个发现，但也不是任何人有办法利用的漏洞。"
+      ],
+      "cn_hot_questions": [
+        "是模糊解析器，还是模糊协议状态机？",
+        "拿到一个崩溃，怎么变成能修的工单，而不是两百行复现代码？"
+      ]
+    },
+    "supply-chain risk": {
+      "pain_points": [
+        "A transitive dependency you have never heard of publishes a patch version that adds a postinstall script.",
+        "The SBOM is generated and nobody diffs it, so a new dependency enters a release without anyone noticing.",
+        "Your pinned version is yanked and the registry cache is gone, so the build is no longer reproducible."
+      ],
+      "hot_questions": [
+        "Do you vendor, mirror, or trust the registry?",
+        "How do you review a dependency bump that touches 40 packages at once?"
+      ],
+      "buzzwords": [
+        "SBOM",
+        "lockfile pinning",
+        "postinstall script",
+        "provenance"
+      ],
+      "cn_pain_points": [
+        "一个你从没听过的传递依赖发了个补丁版本，里面加了个 postinstall 脚本。",
+        "SBOM 是生成了，但没人做 diff，于是新依赖混进某个发布版本，没有任何人察觉。",
+        "你锁定的那个版本被作者撤回了，镜像缓存也没了，构建从此不可复现。"
+      ],
+      "cn_hot_questions": [
+        "是自建镜像、私有源，还是直接相信公共 registry？",
+        "一次升级牵动 40 个包，评审怎么做才不是走过场？"
+      ]
+    },
+    "reverse engineering": {
+      "pain_points": [
+        "The firmware is stripped and the only way in is a 300 KB function that switches on a magic constant seven times.",
+        "The file format is compressed with a custom LZ whose decompressor lives in a bootloader you cannot read out.",
+        "The checksum covers a region whose bounds you do not know, so every patch you make fails verification."
+      ],
+      "hot_questions": [
+        "Do you start from strings, from the interrupt vectors, or from the wire protocol?",
+        "How do you diff two firmware versions to find the logic that actually changed?"
+      ],
+      "buzzwords": [
+        "stripped binary",
+        "interrupt vector table",
+        "checksum patch",
+        "signature bypass"
+      ],
+      "cn_pain_points": [
+        "固件符号被剥光了，唯一入口是一个 300 KB 的大函数，里面按一个魔数分七路分支。",
+        "文件格式用了一种自定义 LZ 压缩，而解压代码在根本读不出来的 bootloader 里。",
+        "校验覆盖的范围边界你并不知道，于是你打的每个补丁校验都过不了。"
+      ],
+      "cn_hot_questions": [
+        "是从字符串入手、从中断向量入手，还是从线路协议入手？",
+        "两个固件版本怎么对比，才能定位真正改了的那段逻辑？"
+      ]
+    },
+    "Zigbee meshes": {
+      "pain_points": [
+        "The network works at 12 devices and starts dropping routes at 40 because the router's neighbour table fills up.",
+        "The end device sleeps and its parent is a bulb the user switches off at the wall every night.",
+        "The OTA image crawls at 2 KB/s through a sleepy end device, so a 400 KB update takes three days."
+      ],
+      "hot_questions": [
+        "How many routers do you deploy per 100 end devices?",
+        "When a parent disappears, do you re-form the network or repair routes?"
+      ],
+      "buzzwords": [
+        "neighbour table",
+        "parent router",
+        "route repair",
+        "sleepy end device"
+      ],
+      "cn_pain_points": [
+        "十二个设备时网络很正常，到四十个就开始丢路由，因为路由器的邻居表满了。",
+        "终端设备是睡眠的，而它的父节点是用户每晚都会在墙上关掉的那只灯泡。",
+        "OTA 镜像穿过睡眠终端只有 2 KB/s，400 KB 的升级要跑三天。"
+      ],
+      "cn_hot_questions": [
+        "每一百个终端设备配几个路由节点？",
+        "父节点消失时，是重建网络还是修路由？"
+      ]
+    },
+    "local-first control": {
+      "pain_points": [
+        "The wall switch still works when the hub is down, and the app reports the light as off because it reads cloud state.",
+        "The local protocol and the cloud model disagree, so every automation runs twice.",
+        "The device's state is authoritative and the cloud's is a cache, but the UI renders the cache."
+      ],
+      "hot_questions": [
+        "Who owns state when the network is split?",
+        "Do you expose the local API as a supported product surface or as a debugging tool?"
+      ],
+      "buzzwords": [
+        "local API",
+        "eventual consistency",
+        "state reconciliation",
+        "offline-first"
+      ],
+      "cn_pain_points": [
+        "网关挂了墙上的开关照样能用，可 App 显示灯是关的，因为它读的是云端状态。",
+        "本地协议和云端模型对不上，于是每条自动化都执行两次。",
+        "设备状态才是权威、云端只是缓存，而界面渲染的偏偏是缓存。"
+      ],
+      "cn_hot_questions": [
+        "网络被割裂时，状态归谁说了算？",
+        "本地 API 是作为产品能力开放，还是只当调试口？"
+      ]
+    },
+    "presence detection": {
+      "pain_points": [
+        "The PIR sees the cat and the mmWave radar sees the ceiling fan, and the combination still turns the lights off while someone is reading.",
+        "The presence timeout is two minutes, so the room goes dark during a long phone call.",
+        "The mmWave sensor triggers through a stud wall and controls the room next door."
+      ],
+      "hot_questions": [
+        "Do you fuse PIR with mmWave or trust one sensor?",
+        "How do you tune sensitivity per room without a commissioning app?"
+      ],
+      "buzzwords": [
+        "mmWave",
+        "PIR",
+        "sensor fusion",
+        "presence timeout"
+      ],
+      "cn_pain_points": [
+        "PIR 看见的是猫，毫米波看见的是吊扇，两路融合之后还是在有人看书时把灯关了。",
+        "存在超时只有两分钟，一通长电话下来屋子就黑了。",
+        "毫米波穿透隔墙触发，把隔壁房间的灯给控制了。"
+      ],
+      "cn_hot_questions": [
+        "是 PIR 和毫米波做融合，还是只信一个传感器？",
+        "没有调试 App，每个房间的灵敏度怎么调？"
+      ]
+    },
+    "automation sprawl": {
+      "pain_points": [
+        "There are 180 automations and nobody can say which one turns the hallway light on at 7 a.m.",
+        "Two automations fight over the same light and the visible symptom is a flicker every 30 seconds.",
+        "A blueprint was copied 12 times with one parameter changed, so a fix has to be applied 12 times."
+      ],
+      "hot_questions": [
+        "How do you find automations that no longer fire at all?",
+        "Do you keep the logic in the hub or in the device?"
+      ],
+      "buzzwords": [
+        "automation trace",
+        "blueprint",
+        "condition tree",
+        "trigger conflict"
+      ],
+      "cn_pain_points": [
+        "一共 180 条自动化，没人说得清早上七点开走廊灯的是哪一条。",
+        "两条自动化抢同一盏灯，用户看到的现象是每 30 秒闪一次。",
+        "一个蓝图被复制了 12 份、每份只改一个参数，于是一个修复要改 12 遍。"
+      ],
+      "cn_hot_questions": [
+        "怎么找出已经完全不再触发的自动化？",
+        "逻辑是放在网关里，还是放在设备里？"
+      ]
+    },
+    "ROS 2 nodes": {
+      "pain_points": [
+        "The node works with the default QoS and silently drops messages when a publisher uses best-effort.",
+        "The callback group is single-threaded and the executor starves the control callback behind a 200 ms perception callback.",
+        "DDS discovery takes 20 seconds on the robot's Wi-Fi and the launch file does not wait for it."
+      ],
+      "hot_questions": [
+        "One node per sensor, or one node inside a component container?",
+        "How do you debug a QoS incompatibility that produces no error at all?"
+      ],
+      "buzzwords": [
+        "QoS profile",
+        "callback group",
+        "DDS discovery",
+        "executor"
+      ],
+      "cn_pain_points": [
+        "节点在默认 QoS 下好好的，发布方一改成 best-effort 就静默丢消息。",
+        "回调组是单线程的，执行器把控制回调饿死在一个 200 ms 的感知回调后面。",
+        "在机器人的 Wi-Fi 上 DDS 发现要 20 秒，而 launch 文件根本不等待。"
+      ],
+      "cn_hot_questions": [
+        "是一个传感器一个节点，还是都塞进一个组件容器？",
+        "QoS 不兼容时一个报错都没有，怎么排查？"
+      ]
+    },
+    "SLAM drift": {
+      "pain_points": [
+        "The map is clean for 20 minutes and then loop closure snaps a 3 metre error into a 40 cm jump the user sees on screen.",
+        "The lidar extrinsic is off by 1.5 degrees and the map smears at 30 metres.",
+        "Drift is invisible in a featureless corridor and obvious in a hall with glass walls."
+      ],
+      "hot_questions": [
+        "Do you close loops online or post-process the map?",
+        "How do you validate drift without survey-grade ground truth?"
+      ],
+      "buzzwords": [
+        "loop closure",
+        "extrinsic calibration",
+        "pose graph",
+        "odometry drift"
+      ],
+      "cn_pain_points": [
+        "地图前 20 分钟很干净，然后回环检测把 3 米的误差一下子掰成 40 cm 的跳变，用户在屏幕上看得见。",
+        "激光雷达外参差了 1.5 度，地图在 30 米处就开始糊。",
+        "漂移在没有特征的走廊里完全看不出来，在玻璃幕墙大厅里却一眼就露。"
+      ],
+      "cn_hot_questions": [
+        "回环是实时闭合，还是事后处理地图？",
+        "没有测绘级真值，漂移怎么验证？"
+      ]
+    },
+    "actuator control": {
+      "pain_points": [
+        "The servo's backlash is 0.5 degrees and the position loop hunts around every setpoint.",
+        "The current limit trips on fast moves because the profile generator is unaware of the acceleration limit.",
+        "The encoder claims 0.01 degree resolution while mechanical repeatability is 0.2, and everyone quotes the wrong number."
+      ],
+      "hot_questions": [
+        "Do you compensate backlash in the controller or in the mechanism?",
+        "How do you tune a position loop against a load you cannot mount on the bench?"
+      ],
+      "buzzwords": [
+        "backlash",
+        "position loop",
+        "profile generator",
+        "mechanical repeatability"
+      ],
+      "cn_pain_points": [
+        "伺服回差 0.5 度，位置环在每个设定点附近来回找。",
+        "快速运动时电流限制一跳，因为轨迹规划器根本不知道加速度上限。",
+        "编码器标称 0.01 度分辨率，机械重复性只有 0.2 度，而所有人引用的都是那个错数。"
+      ],
+      "cn_hot_questions": [
+        "回差是在控制器里补偿，还是在机构上解决？",
+        "台架上装不了的负载，位置环怎么调？"
+      ]
+    },
+    "safety envelopes": {
+      "pain_points": [
+        "The envelope is defined in the controller and enforced in software that shares a CPU with the UI.",
+        "The watchdog resets the controller and the actuators hold their last command because the safe state depends on a GPIO that is now floating.",
+        "The envelope test is a manual checklist and the release train ships every two weeks."
+      ],
+      "hot_questions": [
+        "Do you enforce limits in the drive or in the planner?",
+        "How do you prove the safe state is reachable in under 100 ms?"
+      ],
+      "buzzwords": [
+        "safe state",
+        "watchdog",
+        "STO",
+        "limit monitor"
+      ],
+      "cn_pain_points": [
+        "安全边界定义在控制器里，却由和界面共用一颗 CPU 的软件来执行。",
+        "看门狗复位了控制器，执行机构却保持最后一条指令，因为安全状态依赖的那个 GPIO 已经悬空。",
+        "边界测试是一张人工检查表，而发版节奏是两周一次。"
+      ],
+      "cn_hot_questions": [
+        "限幅是在驱动器里做，还是在规划器里做？",
+        "怎么证明安全状态能在 100 ms 内到达？"
+      ]
+    },
+    "IQ streaming": {
+      "pain_points": [
+        "The stream runs at 40 MS/s and the USB 3 link drops a buffer every 90 seconds, leaving a 5 ms hole nobody notices until demodulation fails.",
+        "The ring buffer's producer runs in the radio clock domain and the consumer in the host's, so the wrap-around always eats exactly one buffer.",
+        "Streaming works at 20 MS/s and the host scheduler cannot keep up at 40 without real-time priority."
+      ],
+      "hot_questions": [
+        "Do you timestamp per buffer or per sample?",
+        "How do you detect a dropped buffer without trusting the sequence counter that is itself being dropped?"
+      ],
+      "buzzwords": [
+        "ring buffer",
+        "sequence counter",
+        "real-time priority",
+        "sample timestamp"
+      ],
+      "cn_pain_points": [
+        "码流 40 MS/s，USB 3 链路每 90 秒丢一个缓冲，留下 5 ms 的空洞，直到解调失败才有人发现。",
+        "环形缓冲的生产端在射频时钟域、消费端在主机的，每次回卷必定吞掉恰好一个缓冲。",
+        "20 MS/s 时一切正常，40 MS/s 下主机调度不加实时优先级就跟不上。"
+      ],
+      "cn_hot_questions": [
+        "时间戳是按缓冲打，还是按采样点打？",
+        "用来检测丢包的序列号本身也会被丢，怎么才能可靠发现丢包？"
+      ]
+    },
+    "frequency planning": {
+      "pain_points": [
+        "The LO's 12th harmonic lands inside the receive band and only appears when transmit power goes above 20 dBm.",
+        "The IF is 70 MHz and the image-reject filter's passband edge sits 2 MHz too close to be manufacturable.",
+        "Two radios on one board share a reference and phase noise doubles the moment both are enabled."
+      ],
+      "hot_questions": [
+        "Do you plan spurs by hand or with a tool that models the synthesiser's fractional behaviour?",
+        "How much guard band do you leave for the PA's harmonics at maximum output?"
+      ],
+      "buzzwords": [
+        "spur",
+        "harmonic",
+        "image rejection",
+        "phase noise"
+      ],
+      "cn_pain_points": [
+        "本振的 12 次谐波正好落进接收带内，而且只在发射功率超过 20 dBm 时才出现。",
+        "中频 70 MHz，镜像抑制滤波器的通带边缘只差 2 MHz，这个余量根本做不出来。",
+        "板上两颗射频共用参考，两颗同时打开相位噪声立刻翻倍。"
+      ],
+      "cn_hot_questions": [
+        "杂散是手工规划，还是用能建模小数分频行为的工具算？",
+        "功放满功率时的谐波，要留多少保护带？"
+      ]
+    },
+    "filter design": {
+      "pain_points": [
+        "The 8th-order elliptic meets the mask at 25 degrees and misses at 85 because the capacitor's tempco walks the corner.",
+        "The filter is designed for 50 ohms while the ADC input is 200 ohms differential, so the response is 3 dB off everywhere.",
+        "Component tolerance is 1 percent and the 40 dB stopband guarantee only holds at 0.1 percent."
+      ],
+      "hot_questions": [
+        "Do you design for nominal values or Monte-Carlo the tolerances?",
+        "How do you measure the real response without de-embedding the fixture?"
+      ],
+      "buzzwords": [
+        "elliptic filter",
+        "tempco",
+        "differential input",
+        "Monte-Carlo tolerance"
+      ],
+      "cn_pain_points": [
+        "八阶椭圆滤波器在 25 度满足模板，85 度就不满足，因为电容温度系数把转折点带走了。",
+        "滤波器按 50 欧设计，ADC 输入是 200 欧差分，于是整条响应偏了 3 dB。",
+        "元件公差 1%，而 40 dB 阻带保证只在 0.1% 公差下成立。"
+      ],
+      "cn_hot_questions": [
+        "是按标称值设计，还是对公差做蒙特卡洛？",
+        "不去嵌扣除夹具影响，真实响应怎么测？"
+      ]
+    },
+    "demodulation chains": {
+      "pain_points": [
+        "Timing recovery locks 200 ms after the preamble while the burst is only 180 ms long.",
+        "Carrier offset is 3 kHz against a loop pull-in range of 2 kHz, so it only works on the bench with locked references.",
+        "The chain decodes clean signals and falls apart at 8 dB SNR, which is exactly where the spec says it must work."
+      ],
+      "hot_questions": [
+        "Feed-forward or decision-directed carrier recovery?",
+        "How do you validate a demodulator against a reference implementation you trust?"
+      ],
+      "buzzwords": [
+        "timing recovery",
+        "carrier offset",
+        "pull-in range",
+        "symbol sync"
+      ],
+      "cn_pain_points": [
+        "定时恢复在前导之后 200 ms 才锁定，而整个突发只有 180 ms 长。",
+        "载波偏差 3 kHz，环路的牵引范围只有 2 kHz，只有在参考同源的台架上才工作。",
+        "干净信号解得很好，一到 8 dB 信噪比就崩，而规格书要求的正是这个点。"
+      ],
+      "cn_hot_questions": [
+        "载波恢复用前馈还是判决反馈？",
+        "解调器怎么和你信得过的参考实现做比对验证？"
+      ]
+    },
+    "CRT restoration": {
+      "pain_points": [
+        "The flyback whines at 15.7 kHz and the capacitors you replaced shifted the resonance, so it is louder than before.",
+        "Tube emission is at 40 percent and the only replacements are pulls from 30-year-old televisions.",
+        "The high-voltage anode cap arcs after a humid week and the failure presents as a dead horizontal output transistor."
+      ],
+      "hot_questions": [
+        "Do you recap the whole board or only the electrolytics in the power path?",
+        "How do you set convergence without a test pattern generator?"
+      ],
+      "buzzwords": [
+        "flyback",
+        "horizontal output transistor",
+        "emission",
+        "convergence"
+      ],
+      "cn_pain_points": [
+        "行输出变压器在 15.7 kHz 啸叫，你换的电容改变了谐振点，叫得比修之前更响。",
+        "显像管发射能力只剩 40%，而唯一的替换件是从三十年前的电视上拆下来的。",
+        "高压阳极帽在潮湿一周后打火，表现出来的却是行输出管烧了。"
+      ],
+      "cn_hot_questions": [
+        "是全板换电容，还是只换电源通路上的电解电容？",
+        "没有测试图发生器，会聚怎么调？"
+      ]
+    },
+    "floppy emulation": {
+      "pain_points": [
+        "The emulator works with DOS and fails on a copy-protected title that reads half tracks and times the head seek.",
+        "The Gotek synthesises the index pulse and the Amiga trackloader needs it within 50 microseconds.",
+        "The disk image is 880 KB and the game writes to it, so every run modifies the master copy."
+      ],
+      "hot_questions": [
+        "Do you emulate at the sector level or at the flux level?",
+        "How do you handle a title that depends on the drive's rotational speed?"
+      ],
+      "buzzwords": [
+        "index pulse",
+        "flux transition",
+        "trackloader",
+        "half track"
+      ],
+      "cn_pain_points": [
+        "模拟器跑 DOS 没问题，遇到读半磁道、还要计磁头寻道时间的加密游戏就废了。",
+        "Gotek 的索引脉冲是合成的，而 Amiga 的轨道加载器要求它准到 50 微秒以内。",
+        "镜像 880 KB，游戏会往里写，于是每跑一次母盘就被改一次。"
+      ],
+      "cn_hot_questions": [
+        "是按扇区级模拟，还是按磁通翻转级模拟？",
+        "标题依赖驱动器转速时怎么处理？"
+      ]
+    },
+    "8-bit toolchains": {
+      "pain_points": [
+        "The compiler's 16-bit int silently truncates a pointer comparison, and the bug appears only when the array crosses a page boundary.",
+        "Assembler syntax differs between the community toolchain and the vendor's fork, so your macros compile in one and not the other.",
+        "The linker script places BSS over the stack and it works until the stack grows 40 bytes more than the test case."
+      ],
+      "hot_questions": [
+        "Do you write the timing-critical loop in assembly or fight the compiler until it cooperates?",
+        "How do you debug when the only output channel is a border colour change?"
+      ],
+      "buzzwords": [
+        "page boundary",
+        "zero page",
+        "bank switching",
+        "cycle counting"
+      ],
+      "cn_pain_points": [
+        "编译器的 int 是 16 位，指针比较会被静默截断，只有数组跨过页边界时才出错。",
+        "社区工具链和厂商分支的汇编语法不同，你的宏在一套里能编、另一套里编不过。",
+        "链接脚本把 BSS 摆在了栈上，测试用例一直没事，栈再多长 40 字节就炸。"
+      ],
+      "cn_hot_questions": [
+        "关键时序那段是用汇编写，还是跟编译器死磕到它听话？",
+        "唯一的输出通道就是改边框颜色，这种条件下怎么调试？"
+      ]
+    },
+    "capacitor swaps": {
+      "pain_points": [
+        "The replacement has the same capacitance and a third of the ESR, so the regulator now rings at 200 kHz.",
+        "The original is a 105 degree part and the substitute is 85 degrees, inside a case running at 70 degree ambient.",
+        "The footprint is 8 mm and the modern equivalent is 6.3 mm, so the leads do not reach the pads."
+      ],
+      "hot_questions": [
+        "Do you match ESR or just capacitance?",
+        "Is it worth reforming old stock or should you replace on sight?"
+      ],
+      "buzzwords": [
+        "ESR",
+        "ripple current rating",
+        "105 degree part",
+        "reforming"
+      ],
+      "cn_pain_points": [
+        "替换件容量一样但 ESR 只有原来的三分之一，电源现在在 200 kHz 上振铃。",
+        "原厂件是 105 度规格，替代品是 85 度，而机壳内部环境温度就有 70 度。",
+        "原封装间距 8 mm，现代等效件只有 6.3 mm，引脚够不到焊盘。"
+      ],
+      "cn_hot_questions": [
+        "是匹配 ESR，还是只看容量？",
+        "老库存值得上电激活，还是见到就换？"
+      ]
+    },
+    "pricing experiments": {
+      "pain_points": [
+        "The A/B test measures conversion rather than revenue, so the cheaper variant wins and ARPU falls 9 percent.",
+        "The test runs six days and the payday effect makes the control look better than it is.",
+        "The discount code leaks to a coupon site on day two and the entire cohort is contaminated."
+      ],
+      "hot_questions": [
+        "How long before a pricing test has enough power to conclude anything?",
+        "Do you test the number or the framing?"
+      ],
+      "buzzwords": [
+        "ARPU",
+        "statistical power",
+        "cohort contamination",
+        "price framing"
+      ],
+      "cn_pain_points": [
+        "A/B 测的是转化率不是收入，于是便宜那版赢了，ARPU 却掉了 9%。",
+        "实验只跑了六天，发薪日效应让对照组显得比实际更好。",
+        "折扣码第二天就上了优惠券网站，整个样本组都被污染了。"
+      ],
+      "cn_hot_questions": [
+        "定价实验要跑多久才有统计功效？",
+        "测的是价格数字，还是价格的呈现方式？"
+      ]
+    },
+    "launch channels": {
+      "pain_points": [
+        "The Product Hunt launch collects 400 upvotes and 12 signups because the audience is other makers.",
+        "The subreddit post is removed by an automod for self-promotion and nobody tells you it happened.",
+        "The traffic spike lands on a landing page whose signup calls an API limited to 30 requests per minute."
+      ],
+      "hot_questions": [
+        "Do you launch on one channel or stagger them across a week?",
+        "How do you convert a spike into retained users instead of a spike in the analytics?"
+      ],
+      "buzzwords": [
+        "launch day",
+        "self-promotion rules",
+        "referral loop",
+        "activation rate"
+      ],
+      "cn_pain_points": [
+        "Product Hunt 首日拿到 400 个赞，注册只有 12 个，因为受众全是别的独立开发者。",
+        "Reddit 的帖子被自动审核以自我推广为由删掉，而且没有任何通知告诉你。",
+        "流量峰值砸到一个落地页，注册接口每分钟只允许 30 次调用。"
+      ],
+      "cn_hot_questions": [
+        "是集中一个渠道发，还是一周内错开几个渠道？",
+        "怎么把一次流量峰值变成留存用户，而不是分析图上的一根尖峰？"
+      ]
+    },
+    "churn analysis": {
+      "pain_points": [
+        "The churn definition differs between the dashboard and the finance model, so the two numbers disagree by 4 points.",
+        "The cohort that churns in week two looks fine in the monthly aggregate because new signups mask it.",
+        "The cancellation survey has 200 responses out of 4000 churns, and every reason is too expensive because that is the first option."
+      ],
+      "hot_questions": [
+        "Do you measure logo churn or revenue churn?",
+        "How do you separate voluntary churn from a failed payment retry?"
+      ],
+      "buzzwords": [
+        "cohort analysis",
+        "revenue churn",
+        "involuntary churn",
+        "survivorship bias"
+      ],
+      "cn_pain_points": [
+        "看板和财务模型对流失的定义不一样，两边数字差 4 个点。",
+        "第二周就流失的那批人在月度汇总里看不出来，因为新增用户把它盖住了。",
+        "四千个流失用户里只有 200 份退订问卷，而且理由全是太贵，因为那是第一个选项。"
+      ],
+      "cn_hot_questions": [
+        "算的是客户数流失，还是收入流失？",
+        "主动流失和扣款失败导致的被动流失，怎么分开统计？"
+      ]
+    },
+    "solo ops": {
+      "pain_points": [
+        "The on-call rotation is one person, and the pager fires during the only week you are travelling.",
+        "The deploy script is 300 lines of bash that works only because of accumulated state on one machine.",
+        "You are the only one who knows the incident runbook, and it lives in your head."
+      ],
+      "hot_questions": [
+        "What do you automate first when you are the only operator?",
+        "How do you take a week off without the service degrading?"
+      ],
+      "buzzwords": [
+        "runbook",
+        "on-call",
+        "deploy script",
+        "bus factor"
+      ],
+      "cn_pain_points": [
+        "值班表只有一个人，而告警恰好在你唯一一次出差的那周响起。",
+        "部署脚本是 300 行 bash，它能用只是因为某一台机器上积累了特定的状态。",
+        "故障处置手册只有你脑子里的那一份。"
+      ],
+      "cn_hot_questions": [
+        "只有一个人运维时，先自动化哪一步？",
+        "怎么休假一周而服务不退化？"
+      ]
+    },
+    "bundle size": {
+      "pain_points": [
+        "One date library adds 220 KB and nobody notices until the bundle budget check fails in CI.",
+        "Tree shaking works for ESM, and the one CommonJS dependency drags in the whole package.",
+        "The source map is 4 MB and the upload step chokes on it, so release builds quietly stop shipping source maps."
+      ],
+      "hot_questions": [
+        "Do you set a per-route budget or a single global one?",
+        "How do you find which import pulled in a 100 KB dependency?"
+      ],
+      "buzzwords": [
+        "bundle budget",
+        "tree shaking",
+        "code splitting",
+        "source map"
+      ],
+      "cn_pain_points": [
+        "一个日期库多了 220 KB，直到 CI 的包体预算检查失败才有人发现。",
+        "tree shaking 对 ESM 有效，可那个 CommonJS 依赖把整包都拖了进来。",
+        "source map 有 4 MB，上传步骤直接卡死，于是发布构建悄悄不再产出 source map。"
+      ],
+      "cn_hot_questions": [
+        "预算按路由设，还是设一个全局阈值？",
+        "怎么定位是哪个 import 拖进来一个 100 KB 的依赖？"
+      ]
+    },
+    "hydration cost": {
+      "pain_points": [
+        "The page paints in 400 ms and the first click is dead for 2.8 seconds while hydration walks the whole tree.",
+        "Server HTML and the client's first render disagree on a timestamp, so the framework throws everything away and re-renders.",
+        "The hydration cost only shows up on a mid-range Android, and nobody on the team owns one."
+      ],
+      "hot_questions": [
+        "Do you island the interactive parts or hydrate the whole page?",
+        "How do you measure hydration time rather than time to interactive?"
+      ],
+      "buzzwords": [
+        "hydration",
+        "islands architecture",
+        "hydration mismatch",
+        "partial hydration"
+      ],
+      "cn_pain_points": [
+        "页面 400 ms 就画出来了，可第一次点击在 2.8 秒内毫无反应，因为水合要遍历整棵树。",
+        "服务端 HTML 和客户端首次渲染在一个时间戳上不一致，框架直接把整棵树丢掉重渲染。",
+        "水合开销只在中端安卓机上明显，而团队里没人有这种手机。"
+      ],
+      "cn_hot_questions": [
+        "是只对交互部分做岛屿，还是整页水合？",
+        "怎么测水合耗时，而不是测可交互时间？"
+      ]
+    },
+    "auth flows": {
+      "pain_points": [
+        "The refresh token races with three parallel requests and two of them get logged out.",
+        "The deep-link callback loses the PKCE verifier because the OS killed the app during the browser round trip.",
+        "The session cookie is SameSite=Lax and the provider's redirect arrives as a cross-site POST, so the state cookie is already gone."
+      ],
+      "hot_questions": [
+        "Where do you store the refresh token on mobile?",
+        "How do you handle logout across five open tabs?"
+      ],
+      "buzzwords": [
+        "PKCE",
+        "refresh token rotation",
+        "SameSite",
+        "silent renew"
+      ],
+      "cn_pain_points": [
+        "刷新令牌和三个并发请求赛跑，其中两个直接把用户登出了。",
+        "深链回调时 PKCE 的 verifier 丢了，因为浏览器往返期间系统把 App 杀掉了。",
+        "会话 cookie 是 SameSite=Lax，而身份提供方的回调是一次跨站 POST，state cookie 早就不在了。"
+      ],
+      "cn_hot_questions": [
+        "移动端刷新令牌存在哪里？",
+        "五个标签页同时打开时，登出怎么处理？"
+      ]
+    },
+    "accessibility": {
+      "pain_points": [
+        "The modal traps focus correctly and the screen reader still reads the content behind it.",
+        "Contrast passes at 4.6 to 1 on the designer's monitor and fails on the actual panel's gamma.",
+        "The custom dropdown is fully keyboard navigable and announces nothing because the ARIA roles are on the wrong elements."
+      ],
+      "hot_questions": [
+        "Do you test with a real screen reader or an automated axe run?",
+        "How do you keep focus order sane inside a virtualised list?"
+      ],
+      "buzzwords": [
+        "focus trap",
+        "aria-live",
+        "contrast ratio",
+        "skip link"
+      ],
+      "cn_pain_points": [
+        "模态框的焦点陷阱做对了，读屏软件还是把背后的内容一起读出来。",
+        "对比度在设计师的显示器上是 4.6 比 1，到了实际面板的伽马上就不达标。",
+        "自定义下拉框键盘完全可用，却什么都不播报，因为 ARIA 角色挂在了错误的元素上。"
+      ],
+      "cn_hot_questions": [
+        "是用真实读屏软件测，还是跑一遍自动化检查？",
+        "虚拟列表里焦点顺序怎么保持合理？"
+      ]
+    },
+    "pipeline idempotency": {
+      "pain_points": [
+        "The job retries after a timeout and writes the same row twice because the insert is not keyed on the batch id.",
+        "The backfill is idempotent per partition and not per file, so a re-run overwrites the previous day's late arrivals.",
+        "The exactly-once claim depends on the sink's transaction, and the sink is an HTTP API with no dedupe key."
+      ],
+      "hot_questions": [
+        "Do you dedupe at the source, the sink, or in a staging table?",
+        "How do you prove a re-run is safe before you press the button?"
+      ],
+      "buzzwords": [
+        "idempotency key",
+        "upsert",
+        "exactly-once",
+        "late arriving data"
+      ],
+      "cn_pain_points": [
+        "任务超时后重试，同一行写了两遍，因为插入语句没有以批次号做键。",
+        "回填按分区幂等，却不按文件幂等，重跑一次就把前一天的迟到数据覆盖了。",
+        "精确一次的承诺依赖下游事务，而下游是一个没有去重键的 HTTP 接口。"
+      ],
+      "cn_hot_questions": [
+        "去重做在源头、下游，还是中间加一张暂存表？",
+        "按下重跑按钮之前，怎么证明这次重跑是安全的？"
+      ]
+    },
+    "schema evolution": {
+      "pain_points": [
+        "Adding a nullable column is safe until a consumer reads with an old Avro schema and the default is missing.",
+        "A field was renamed and both names are in flight on the same topic for two weeks.",
+        "The enum gains a value and the consumer's switch falls through to the default case, which means cancel."
+      ],
+      "hot_questions": [
+        "Do you use a schema registry or version the topic?",
+        "How do you make a breaking change with 30 consumers?"
+      ],
+      "buzzwords": [
+        "schema registry",
+        "backward compatibility",
+        "Avro default",
+        "field alias"
+      ],
+      "cn_pain_points": [
+        "加一个可空字段本来安全，直到某个消费方用旧 Avro schema 读，而默认值没给。",
+        "字段改了名，同一个 topic 上两个名字并存了两周。",
+        "枚举加了一个值，消费方的 switch 落到了默认分支，而默认分支代表取消。"
+      ],
+      "cn_hot_questions": [
+        "是用 schema 注册中心，还是给 topic 做版本？",
+        "有 30 个消费方，破坏性变更怎么做？"
+      ]
+    },
+    "backfill cost": {
+      "pain_points": [
+        "The backfill reads 4 TB to rewrite 200 GB, and the warehouse bills per byte scanned.",
+        "The backfill saturates the source replica and production read latency doubles at 2 a.m.",
+        "The backfill runs 14 hours against an orchestrator task timeout of 12."
+      ],
+      "hot_questions": [
+        "Do you backfill in place or write a shadow table and swap?",
+        "How do you throttle a backfill without turning it into a week-long job?"
+      ],
+      "buzzwords": [
+        "full table scan",
+        "shadow table",
+        "partition pruning",
+        "replica lag"
+      ],
+      "cn_pain_points": [
+        "回填为了改写 200 GB 读了 4 TB，而数仓按扫描字节计费。",
+        "回填把只读副本打满，凌晨两点生产读延迟翻倍。",
+        "回填要跑 14 小时，而编排平台的任务超时是 12 小时。"
+      ],
+      "cn_hot_questions": [
+        "是原地回填，还是写影子表再切换？",
+        "回填要限速又不能拖成一周，怎么折中？"
+      ]
+    },
+    "orchestration": {
+      "pain_points": [
+        "The DAG has 400 tasks and one sensor task fails silently, so everything downstream runs on yesterday's partition.",
+        "The retry policy is three attempts with no backoff, so a flaky API gets hammered and rate-limits the whole account.",
+        "Catchup fires 200 backfill runs after a two-day outage and the cluster falls over before the first one finishes."
+      ],
+      "hot_questions": [
+        "One big DAG or many small ones?",
+        "How do you make a partial failure visible instead of green?"
+      ],
+      "buzzwords": [
+        "DAG",
+        "sensor task",
+        "catchup",
+        "backoff policy"
+      ],
+      "cn_pain_points": [
+        "DAG 里有 400 个任务，其中一个传感器任务静默失败，下游全都跑在昨天的分区上。",
+        "重试策略是三次、没有退避，于是一个时好时坏的接口被打爆，把整个账号限流了。",
+        "停摆两天后追补一开就是 200 个回填，第一个还没跑完集群就倒了。"
+      ],
+      "cn_hot_questions": [
+        "是一个大 DAG，还是拆成很多小的？",
+        "部分失败怎么让它显示为失败，而不是一片绿？"
+      ]
+    },
+    "frame pacing": {
+      "pain_points": [
+        "The average is 60 fps and the frame times alternate 8 ms and 25 ms, which reads as stutter to every player.",
+        "Pacing is fine until a garbage collection pause lands right on the vsync boundary.",
+        "The game runs at 60 on a 120 Hz display, so the cadence is 2:2 and any hitch becomes a 33 ms gap."
+      ],
+      "hot_questions": [
+        "Do you lock to vsync or run uncapped behind a frame limiter?",
+        "How do you measure pacing rather than average FPS?"
+      ],
+      "buzzwords": [
+        "frame time",
+        "vsync",
+        "jitter",
+        "present interval"
+      ],
+      "cn_pain_points": [
+        "平均 60 fps，但帧时间在 8 ms 和 25 ms 之间来回跳，玩家感受到的就是卡顿。",
+        "帧节奏本来很好，直到一次垃圾回收停顿正好落在垂直同步边界上。",
+        "游戏跑 60，显示器是 120 Hz，节奏变成 2:2，任何一次抖动都放大成 33 ms 的空档。"
+      ],
+      "cn_hot_questions": [
+        "是锁垂直同步，还是不锁帧、用限帧器？",
+        "怎么测帧节奏，而不是测平均帧率？"
+      ]
+    },
+    "shader cost": {
+      "pain_points": [
+        "The shader is 40 instructions and the bottleneck is 12 texture samples per pixel at 1440p.",
+        "The variant compiles on desktop and the mobile driver's optimiser unrolls the loop into a register spill.",
+        "Overdraw is 3.4x and the shader is cheap, so optimising the shader changes nothing at all."
+      ],
+      "hot_questions": [
+        "Do you cut the sample count or the resolution?",
+        "How do you read a GPU capture when the frame is 300 draw calls?"
+      ],
+      "buzzwords": [
+        "texture sampling",
+        "overdraw",
+        "register pressure",
+        "shader variant"
+      ],
+      "cn_pain_points": [
+        "着色器只有 40 条指令，瓶颈是 1440p 下每像素 12 次纹理采样。",
+        "这个变体在桌面能编过，移动驱动的优化器却把循环展开成寄存器溢出。",
+        "重叠绘制 3.4 倍，着色器本身很便宜，所以优化着色器毫无效果。"
+      ],
+      "cn_hot_questions": [
+        "是砍采样次数，还是降分辨率？",
+        "一帧有 300 个绘制调用时，GPU 抓帧结果怎么看？"
+      ]
+    },
+    "procedural generation": {
+      "pain_points": [
+        "The seed produces a great world 80 percent of the time and an unplayable one the rest, and QA cannot cover the space.",
+        "Generation is deterministic until a floating-point difference between platforms changes the layout.",
+        "The biome blend produces a hard seam the art director spots in the first screenshot."
+      ],
+      "hot_questions": [
+        "Do you validate a seed by rules or by actually playing it?",
+        "How do you make generation fast enough to iterate at world scale?"
+      ],
+      "buzzwords": [
+        "seed determinism",
+        "biome blending",
+        "poisson disk",
+        "world validation"
+      ],
+      "cn_pain_points": [
+        "同一个种子 80% 的时候能生成好世界，剩下 20% 根本没法玩，而 QA 覆盖不了这个空间。",
+        "生成本来是可复现的，直到两个平台之间的浮点差异改变了布局。",
+        "群系混合处出现一条硬接缝，美术总监第一张截图就看出来了。"
+      ],
+      "cn_hot_questions": [
+        "种子是靠规则校验，还是真的跑进去玩一遍？",
+        "要在世界尺度上迭代，生成速度怎么才够快？"
+      ]
+    },
+    "playtest loops": {
+      "pain_points": [
+        "Telemetry says players quit at the second boss and the recording shows they never found the upgrade shop.",
+        "The playtest is eight people from the studio, and they already know where everything is.",
+        "The build changes every day, so the cohort's feedback is about a different game each session."
+      ],
+      "hot_questions": [
+        "Do you watch the recording or read the survey?",
+        "How do you get a usable signal from 30 players in one weekend?"
+      ],
+      "buzzwords": [
+        "playtest cohort",
+        "session recording",
+        "funnel drop-off",
+        "build freeze"
+      ],
+      "cn_pain_points": [
+        "埋点显示玩家在第二个 Boss 处流失，而录像显示他们根本没找到升级商店。",
+        "测试的八个人全来自工作室内部，他们早就知道所有东西在哪。",
+        "构建每天一变，于是同一批人被问的是每天都不一样的那款游戏。"
+      ],
+      "cn_hot_questions": [
+        "是看录像，还是看问卷？",
+        "一个周末只有 30 个玩家，怎么拿到可用的信号？"
+      ]
+    },
+    "layer adhesion": {
+      "pain_points": [
+        "The part delaminates along Z at 60 percent of the expected load, and the spool absorbed humidity over the weekend.",
+        "The first layer is perfect on the textured sheet and lifts at the corners on the smooth one.",
+        "The chamber is open and the draft from the door makes one side of the part measurably weaker."
+      ],
+      "hot_questions": [
+        "Do you dry the filament or just raise the nozzle temperature?",
+        "How do you test a print's strength without a tensile rig?"
+      ],
+      "buzzwords": [
+        "delamination",
+        "Z strength",
+        "filament drying",
+        "first layer squish"
+      ],
+      "cn_pain_points": [
+        "零件在预期载荷的 60% 就沿 Z 方向分层，而那卷耗材周末吸了潮。",
+        "首层在纹理板上完美，换到光面板上四角就翘。",
+        "腔体是敞开的，门一带起来的气流让零件一侧明显更弱。"
+      ],
+      "cn_hot_questions": [
+        "是烘干耗材，还是直接提喷嘴温度？",
+        "没有拉伸试验机，打印件强度怎么测？"
+      ]
+    },
+    "slicer profiles": {
+      "pain_points": [
+        "The profile is tuned for one printer and the same G-code over-extrudes by 4 percent on the second unit of the same model.",
+        "Seam placement puts the Z seam on the front face of every part because the model's origin is a corner.",
+        "Wall speed is fine and infill is printed so fast the layers never bond to it."
+      ],
+      "hot_questions": [
+        "Do you tune per material or per printer?",
+        "How do you keep a profile portable when the extruder is a different design?"
+      ],
+      "buzzwords": [
+        "flow calibration",
+        "Z seam",
+        "pressure advance",
+        "volumetric flow"
+      ],
+      "cn_pain_points": [
+        "配置文件是为一台机器调的，同一型号的第二台跑同一段 G-code 就过挤 4%。",
+        "接缝位置把 Z 接缝放在每个零件的正面，因为模型原点在角上。",
+        "外墙速度没问题，填充打得飞快，层与层之间根本没粘上。"
+      ],
+      "cn_hot_questions": [
+        "是按材料调，还是按机器调？",
+        "挤出机结构不一样时，配置怎么保持可移植？"
+      ]
+    },
+    "tolerance fits": {
+      "pain_points": [
+        "The pin is 0.2 mm undersized on the drawing and the printed hole comes out 0.15 mm undersized in reality, so nothing fits.",
+        "The fit works in PLA and seizes in PETG because the same nominal gap behaves differently under that material's shrink.",
+        "The press fit needs 0.05 mm of interference and the printer's repeatability is 0.1."
+      ],
+      "hot_questions": [
+        "Do you design clearance for the printer or for the material?",
+        "How do you verify a fit without printing ten iterations?"
+      ],
+      "buzzwords": [
+        "clearance",
+        "shrink compensation",
+        "press fit",
+        "hole compensation"
+      ],
+      "cn_pain_points": [
+        "图纸上销子小了 0.2 mm，实际打印出来的孔又小了 0.15 mm，结果什么都装不进去。",
+        "同样的配合在 PLA 上没问题，换 PETG 就咬死，因为同标称间隙在该材料的收缩下行为不同。",
+        "压配合需要 0.05 mm 过盈，而打印机的重复精度只有 0.1。"
+      ],
+      "cn_hot_questions": [
+        "间隙是按打印机设计，还是按材料设计？",
+        "不打印十次迭代，配合怎么验证？"
+      ]
+    },
+    "enclosure design": {
+      "pain_points": [
+        "The board fits until the connectors are soldered, and then the USB port is 1.5 mm too high for the opening.",
+        "The snap-fit tab cracks on the third assembly because the wall is 1.2 mm and the tab needs 2.",
+        "The antenna sits behind a 2 mm ABS wall and range drops 30 percent against the open-air test."
+      ],
+      "hot_questions": [
+        "Do you design the enclosure around the PCB or the PCB around the enclosure?",
+        "How do you keep seams from showing on a textured surface?"
+      ],
+      "buzzwords": [
+        "snap fit",
+        "draft angle",
+        "boss",
+        "wall thickness"
+      ],
+      "cn_pain_points": [
+        "板子本来装得进，连接器一焊上去 USB 口就比开孔高了 1.5 mm。",
+        "卡扣第三次装配就断了，因为壁厚只有 1.2 mm 而这个卡扣需要 2 mm。",
+        "天线放在 2 mm 的 ABS 壁后面，跟露天测试比距离掉了 30%。"
+      ],
+      "cn_hot_questions": [
+        "是先按 PCB 做外壳，还是按外壳改 PCB？",
+        "晒纹表面上，分型面的接缝怎么藏住？"
+      ]
+    },
+    "VTX range": {
+      "pain_points": [
+        "Video drops at 800 metres and the antenna is a linear whip pointed straight at the pilot's own body.",
+        "The VTX runs 25 mW on the bench and heat soak pushes it into thermal shutdown at 600 mW after four minutes.",
+        "The channel plan puts you on 5658 next to a neighbour's 5645, and the interference only shows up on race day."
+      ],
+      "hot_questions": [
+        "Do you run a pagoda or a patch on the ground station?",
+        "How do you tell whether the range limit is the VTX or the receiver's sensitivity?"
+      ],
+      "buzzwords": [
+        "VTX power",
+        "CP antenna",
+        "thermal shutdown",
+        "channel plan"
+      ],
+      "cn_pain_points": [
+        "800 米就丢图，而天线是一根直线鞭状天线正对着飞手自己的身体。",
+        "台架上 25 mW 一切正常，600 mW 热积累四分钟后直接过热保护关机。",
+        "频道规划把你放在 5658，隔壁是 5645，干扰只在比赛当天才出现。"
+      ],
+      "cn_hot_questions": [
+        "地面站用蘑菇头还是定向平板？",
+        "怎么判断距离极限是图传发射的问题还是接收机灵敏度的问题？"
+      ]
+    },
+    "PID tuning": {
+      "pain_points": [
+        "The quad flies clean on 4S and oscillates on 6S because the gains were tuned at a single throttle range.",
+        "The D term looks clean in the log and the motors come down hot because the filtering lets gyro noise into the mixer.",
+        "The tune is perfect in still air and prop wash on descent shakes the frame hard enough to blur the camera."
+      ],
+      "hot_questions": [
+        "Do you tune from the log or in the air?",
+        "How do you tell a P oscillation from a D noise problem in a blackbox trace?"
+      ],
+      "buzzwords": [
+        "D term",
+        "prop wash",
+        "gyro filtering",
+        "blackbox log"
+      ],
+      "cn_pain_points": [
+        "同一架机 4S 飞得很干净，换 6S 就振荡，因为增益只在一个油门区间调过。",
+        "日志里 D 项看着很干净，电机落地却烫手，因为滤波放过了陀螺噪声进混控。",
+        "无风时调得很完美，下降时的桨洗气流把机架抖到画面都糊。"
+      ],
+      "cn_hot_questions": [
+        "是看日志调，还是飞起来调？",
+        "黑盒日志里怎么区分 P 振荡和 D 噪声问题？"
+      ]
+    },
+    "antenna placement": {
+      "pain_points": [
+        "The GPS module sits 8 mm from the VTX and the fix takes 90 seconds instead of 12.",
+        "The diversity antenna is inside a carbon frame and range halves because carbon is a shield.",
+        "The receiver antenna is 3 cm from the ESC and picks up switching noise as a constant RSSI floor."
+      ],
+      "hot_questions": [
+        "How much separation do you actually need between VTX and GPS?",
+        "Do you ground the antenna shield at both ends or only one?"
+      ],
+      "buzzwords": [
+        "GPS separation",
+        "carbon shielding",
+        "RSSI floor",
+        "antenna diversity"
+      ],
+      "cn_pain_points": [
+        "GPS 模块离图传只有 8 mm，定位时间从 12 秒变成 90 秒。",
+        "双天线放在碳纤机架内部，距离直接减半，因为碳纤就是屏蔽层。",
+        "接收天线离电调只有 3 cm，开关噪声变成一条恒定的 RSSI 底噪。"
+      ],
+      "cn_hot_questions": [
+        "图传和 GPS 之间到底要留多远？",
+        "天线屏蔽层是两端接地还是单端接地？"
+      ]
+    },
+    "flight logging": {
+      "pain_points": [
+        "Blackbox logs at 1 kHz and the SD card cannot keep up, so the log just ends mid-flight with no error.",
+        "Log timestamps come from the loop counter and loop time varies 12 percent, so two logs cannot be aligned.",
+        "The crash you need to debug is the one where logging stopped first."
+      ],
+      "hot_questions": [
+        "What sample rate do you need to actually see a D-term oscillation?",
+        "Do you log to onboard flash or stream over the telemetry link?"
+      ],
+      "buzzwords": [
+        "blackbox",
+        "loop time",
+        "log rate",
+        "post-flight analysis"
+      ],
+      "cn_pain_points": [
+        "黑盒按 1 kHz 记录，SD 卡跟不上，日志就在飞行中途断掉，还没有任何报错。",
+        "日志时间戳来自循环计数器，而循环时间有 12% 的波动，两份日志根本对不齐。",
+        "你真正要查的那次炸机，恰好是日志先停下来的那一次。"
+      ],
+      "cn_hot_questions": [
+        "要看清 D 项振荡，采样率需要多高？",
+        "是写到板载 flash，还是通过数传链路实时回传？"
+      ]
+    }
+  }
+}

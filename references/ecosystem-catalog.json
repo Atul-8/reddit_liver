@@ -1,0 +1,409 @@
+{
+  "ecosystems": {
+    "esp32c6": {
+      "label": "ESP32-C6",
+      "family": "Espressif Systems",
+      "domains": ["embedded/wireless PHY", "embedded/IoT cloud", "home automation"],
+      "communities_en": ["r/esp32", "r/Embedded", "esp32.com forum", "Hacker News"],
+      "communities_cn": ["B站", "知乎", "微信公众号", "CSDN"],
+      "focus": ["Wi-Fi 6 + 802.15.4 coexistence", "Thread border router duty", "LP core wake sources", "Matter commissioning path", "802.15.4 sniffer captures"],
+      "notes": "单核 RISC-V 带 Wi-Fi 6 与 802.15.4 双射频，关注点是同频共存与 Thread/Matter 入网，和只有 Wi-Fi 的 ESP32-S3/C3 不是一类问题。"
+    },
+    "esp32h2": {
+      "label": "ESP32-H2",
+      "family": "Espressif Systems",
+      "domains": ["embedded/wireless PHY", "embedded/BLE & protocol stacks", "home automation"],
+      "communities_en": ["r/esp32", "r/Zigbee", "r/homeassistant", "esp32.com forum"],
+      "communities_cn": ["知乎", "B站", "CSDN"],
+      "focus": ["IEEE 802.15.4-only design", "Zigbee sleepy end device", "Thread router/leader roles", "BLE for commissioning only", "low-duty-cycle power budget"],
+      "notes": "完全没有 Wi-Fi，只做 802.15.4 与 BLE，用户群是 Zigbee/Thread 终端与边界路由作者，跟 ESP32-C6 的取舍在于省掉 WiFi 射频功耗。"
+    },
+    "esp32p4": {
+      "label": "ESP32-P4",
+      "family": "Espressif Systems",
+      "domains": ["embedded/heterogeneous SoC", "embedded/GUI & HMI", "AI/edge AI"],
+      "communities_en": ["r/esp32", "r/Embedded", "Hacker News"],
+      "communities_cn": ["B站", "掘金", "知乎"],
+      "focus": ["MIPI-DSI panel bring-up", "MIPI-CSI camera pipelines", "PPA-accelerated vision", "H.264 hardware encode", "PSRAM bandwidth on LVGL scenes"],
+      "notes": "双核 RISC-V 高性能型号，靠 MIPI 屏和摄像头做 HMI 与轻量视觉，讨论集中在显示带宽和外设驱动，而不是低功耗联网。"
+    },
+    "esp32s3": {
+      "label": "ESP32-S3",
+      "family": "Espressif Systems",
+      "domains": ["AI/edge AI", "embedded/audio DSP", "embedded/GUI & HMI"],
+      "communities_en": ["r/esp32", "r/Embedded", "Hacker News", "X/Twitter"],
+      "communities_cn": ["B站", "知乎", "微信公众号"],
+      "focus": ["ESP-DL int8 inference", "ESP-SR wake-word tuning", "octal PSRAM access", "USB OTG MSC/HID", "camera JPEG frame budget"],
+      "notes": "Xtensa LX7 带向量指令，是语音唤醒与端侧小模型的主流板，话题偏算力与内存带宽，和纯控制向 MCU 生态差别明显。"
+    },
+    "nrf53": {
+      "label": "nRF5340",
+      "family": "Nordic Semiconductor",
+      "domains": ["embedded/BLE & protocol stacks", "embedded/secure boot", "embedded/RTOS & scheduling"],
+      "communities_en": ["Nordic DevZone", "r/Embedded", "Hacker News", "X/Twitter"],
+      "communities_cn": ["CSDN", "知乎", "微信公众号"],
+      "focus": ["app core / net core IPC", "LE Audio CIS and BIS", "TF-M secure partition layout", "M33 DSP extension usage", "nRF Connect SDK Kconfig layering"],
+      "notes": "双核 M33 分离应用与协议栈，核心议题是核间通信、TrustZone 分区和 LE Audio 同步，和单核 nRF52 的裸跑思路完全不同。"
+    },
+    "rp2350": {
+      "label": "RP2350",
+      "family": "Raspberry Pi",
+      "domains": ["embedded/bare-metal & drivers", "embedded/secure boot"],
+      "communities_en": ["r/raspberry_pi", "r/Embedded", "Hacker News", "X/Twitter"],
+      "communities_cn": ["B站", "知乎", "少数派"],
+      "focus": ["PIO state machine programs", "Hazard3 RISC-V vs M33 builds", "OTP boot key and signed images", "dual-arch build scripts", "Pico SDK 2.x migration"],
+      "notes": "Pico 2 的双架构芯片，社区一边玩 PIO 造外设时序，一边比较 RISC-V 与 Cortex-M33 两套构建，和 RP2040 的差异主要在安全启动与指令集。"
+    },
+    "gd32": {
+      "label": "GD32",
+      "family": "GigaDevice",
+      "domains": ["embedded/bare-metal & drivers", "embedded/power electronics"],
+      "communities_en": ["r/Embedded", "EEVblog forum", "Hacker News"],
+      "communities_cn": ["CSDN", "B站", "微信公众号", "百度贴吧"],
+      "focus": ["STM32 SPL-style compatibility layer", "GD32VF103 RISC-V Nuclei core", "flash wait-state overclocking", "USB FS device stack", "pin-to-pin replacement traps"],
+      "notes": "国产 Cortex-M 主力，很多项目拿它替换 STM32 压成本，讨论集中在寄存器兼容差异、时钟树和国产替代的踩坑清单。"
+    },
+    "renesas-ra": {
+      "label": "Renesas RA",
+      "family": "Renesas",
+      "domains": ["embedded/bare-metal & drivers", "embedded/secure boot"],
+      "communities_en": ["RenesasRulz forum", "r/Embedded", "Hacker News"],
+      "communities_cn": ["CSDN", "知乎"],
+      "focus": ["FSP configurator codegen", "RA TrustZone secure/non-secure split", "SCI UART with DMAC", "EK-RA board bring-up", "snooze mode low power"],
+      "notes": "瑞诺萨用 FSP 图形化生成驱动，用户多是工业与表计项目，关注安全分区与低功耗模式切换，和 STM32CubeMX 用法相似但配置模型不同。"
+    },
+    "pic32": {
+      "label": "PIC32",
+      "family": "Microchip",
+      "domains": ["embedded/bare-metal & drivers", "embedded/audio DSP"],
+      "communities_en": ["Microchip forums", "r/Embedded", "EEVblog forum"],
+      "communities_cn": ["CSDN", "百度贴吧"],
+      "focus": ["PIC32MZ cache and prefetch", "Harmony v3 driver model", "XC32 toolchain flags", "PIC32CM vs PIC32MX naming trap", "audio codec I2S on PIC32"],
+      "notes": "MIPS 内核的老牌 32 位线，社区话题围绕 Harmony 框架与 XC32 编译器细节，跟 ARM 阵营的 HAL 生态没有交集。"
+    },
+    "imxrt": {
+      "label": "i.MX RT",
+      "family": "NXP",
+      "domains": ["embedded/heterogeneous SoC", "embedded/GUI & HMI", "embedded/audio DSP"],
+      "communities_en": ["NXP Community forums", "r/Embedded", "Hacker News"],
+      "communities_cn": ["CSDN", "知乎", "微信公众号"],
+      "focus": ["FlexSPI NOR XIP boot", "eLCDIF and PXP composition", "RT1170 dual-core M7+M4 split", "ENET QoS and lwIP tuning", "MCUXpresso SDK middleware"],
+      "notes": "跨界 MCU，跑 600MHz 级 M7 又不带 Linux，用户拿它做 HMI 与音频，难点在外部存储 XIP 和显示通路，不是 RTOS 调度本身。"
+    },
+    "stm32h7": {
+      "label": "STM32H7",
+      "family": "STMicroelectronics",
+      "domains": ["embedded/bare-metal & drivers", "embedded/GUI & HMI"],
+      "communities_en": ["r/stm32", "r/Embedded", "ST Community", "Hacker News"],
+      "communities_cn": ["CSDN", "B站", "知乎"],
+      "focus": ["AXI SRAM vs DTCM placement", "D-cache coherency with DMA", "LTDC double buffering", "FMC SDRAM timing", "480MHz power/thermal limits"],
+      "notes": "高性能 M7 型号，痛点几乎都在缓存一致性、内存分区和外部存储器时序，跟 F4 时代的直接访问模型完全不同。"
+    },
+    "stm32g4": {
+      "label": "STM32G4",
+      "family": "STMicroelectronics",
+      "domains": ["embedded/motor control", "embedded/power electronics", "embedded/sensor fusion"],
+      "communities_en": ["r/stm32", "r/Embedded", "ST Community"],
+      "communities_cn": ["CSDN", "B站", "微信公众号"],
+      "focus": ["HRTIM dead-time insertion", "CORDIC vector transforms", "injected ADC with internal op-amp", "FOC current loop timing", "UCPD/USB-C PD"],
+      "notes": "模拟外设加强型，为电机与数字电源设计，讨论围绕 HRTIM 时序、运放比较器联动，与通用型 STM32F1 用户关注点几乎不重叠。"
+    },
+    "lpc55": {
+      "label": "LPC55S6x",
+      "family": "NXP",
+      "domains": ["embedded/secure boot", "embedded/bare-metal & drivers"],
+      "communities_en": ["NXP Community forums", "r/Embedded", "Hacker News"],
+      "communities_cn": ["CSDN", "知乎"],
+      "focus": ["CASPER crypto accelerator", "PowerQuad DSP instructions", "PRINCE encrypted flash streaming", "secure boot with signed images", "HS USB device throughput"],
+      "notes": "主打安全与加密加速的 M33，用户谈信任根、密钥存储和硬件加速器用法，和只关心 GPIO 时序的入门 MCU 生态分层清晰。"
+    },
+    "zynq": {
+      "label": "Zynq-7000 / Zynq UltraScale+",
+      "family": "AMD/Xilinx",
+      "domains": ["embedded/heterogeneous SoC", "embedded/FPGA & HDL"],
+      "communities_en": ["r/FPGA", "AMD/Xilinx Support forums", "Hacker News"],
+      "communities_cn": ["CSDN", "知乎", "B站"],
+      "focus": ["AXI HP/HPC port bandwidth", "PL DMA into DDR", "PetaLinux device tree", "HLS kernel integration", "PS-PL interrupt wiring"],
+      "notes": "ARM 核加可编程逻辑的双世界，核心难点是 AXI 带宽分配与软硬协同调试，纯 FPGA 用户不碰这些，纯 MCU 用户也碰不到。"
+    },
+    "versal": {
+      "label": "Versal ACAP",
+      "family": "AMD/Xilinx",
+      "domains": ["embedded/heterogeneous SoC", "AI/edge AI"],
+      "communities_en": ["r/FPGA", "AMD/Xilinx Support forums", "Hacker News"],
+      "communities_cn": ["知乎", "CSDN"],
+      "focus": ["AI Engine kernel dataflow", "NoC QoS configuration", "PL + AIE + PS partitioning", "Vitis unified software flow", "PMC boot and PDI images"],
+      "notes": "自适应计算平台，除逻辑还含 AI 引擎阵列，讨论集中在数据流图切分与 NoC 带宽，是比 Zynq 更高一层的异构编程模型。"
+    },
+    "cyclone": {
+      "label": "Cyclone (Intel/Altera)",
+      "family": "Intel/Altera",
+      "domains": ["embedded/FPGA & HDL"],
+      "communities_en": ["r/FPGA", "Intel Community forums", "EEVblog forum"],
+      "communities_cn": ["CSDN", "知乎", "B站"],
+      "focus": ["Quartus fitter effort tradeoffs", "DDR3 UniPHY timing closure", "Signal Tap debug sessions", "Nios II softcore firmware", "Cyclone 10 LP cost path"],
+      "notes": "工控与教学常见的低成本 Altera 产品线，日常是 Quartus 时序收敛和 Signal Tap 抓波形，跟 Xilinx Vivado 的工具链习惯差异很大。"
+    },
+    "gowin": {
+      "label": "Gowin FPGA",
+      "family": "Gowin Semiconductor",
+      "domains": ["embedded/FPGA & HDL"],
+      "communities_en": ["r/FPGA", "Hacker News", "X/Twitter"],
+      "communities_cn": ["B站", "知乎", "CSDN"],
+      "focus": ["Gowin EDA CST/SDC constraints", "Tang Nano 9K starter flows", "PicoRV32 softcore port", "BSRAM inference patterns", "Apicula open toolchain"],
+      "notes": "国产 FPGA，靠便宜小板和开源工具链吸引爱好者，议题是约束文件写法与综合推断，跟大厂器件的高端流程不在同一量级。"
+    },
+    "efinity": {
+      "label": "Efinix Trion/Titanium (Efinity)",
+      "family": "Efinix",
+      "domains": ["embedded/FPGA & HDL"],
+      "communities_en": ["r/FPGA", "Hacker News"],
+      "communities_cn": ["CSDN", "知乎"],
+      "focus": ["Efinity Interface Designer", "Titanium Ti60 hard blocks", "XLR cell utilisation", "Sapphire RISC-V softcore", "hard DDR controller setup"],
+      "notes": "以 Efinity 工具为核心的 FPGA 阵营，用户多是做小批量视觉与接口桥接，关注硬核 DDR 与低成本 RISC-V 软核组合。"
+    },
+    "ice40": {
+      "label": "iCE40",
+      "family": "Lattice Semiconductor",
+      "domains": ["embedded/FPGA & HDL", "developer tools"],
+      "communities_en": ["r/FPGA", "Hacker News", "X/Twitter"],
+      "communities_cn": ["知乎", "B站"],
+      "focus": ["yosys synthesis flow", "nextpnr place and route", "UltraPlus SPRAM usage", "icestorm bitstream tooling", "iverilog simulation"],
+      "notes": "全开源工具链的代表器件，社区热衷 yosys/nextpnr 与自制开发板，讨论偏构建脚本和资源推断，不是厂商 IDE 点击流程。"
+    },
+    "lorawan": {
+      "label": "LoRaWAN",
+      "family": "LoRa Alliance",
+      "domains": ["embedded/wireless PHY", "embedded/IoT cloud"],
+      "communities_en": ["r/LoRaWAN", "The Things Network forum", "Hacker News"],
+      "communities_cn": ["CSDN", "知乎", "微信公众号"],
+      "focus": ["ADR algorithm tuning", "duty cycle and dwell time", "OTAA join server flow", "gateway packet forwarder", "uplink payload codecs"],
+      "notes": "低功耗广域抄表与农业场景，用户关心占空比、网关覆盖和网络服务器参数，与 Wi-Fi/BLE 的短距高带宽思路相反。"
+    },
+    "matter": {
+      "label": "Matter",
+      "family": "Connectivity Standards Alliance",
+      "domains": ["embedded/IoT cloud", "home automation", "embedded/BLE & protocol stacks"],
+      "communities_en": ["r/MatterProtocol", "r/homeautomation", "Hacker News"],
+      "communities_cn": ["知乎", "B站", "微信公众号"],
+      "focus": ["BLE to Thread commissioning handoff", "cluster and attribute model", "chip-tool controller tests", "device attestation certificates", "multi-admin fabrics"],
+      "notes": "统一应用层协议，痛点是配网流程、认证证书与多生态共存，和厂商私有云方案的区别在于本地控制与跨品牌互操作。"
+    },
+    "thread": {
+      "label": "Thread / OpenThread",
+      "family": "Thread Group",
+      "domains": ["embedded/wireless PHY", "home automation"],
+      "communities_en": ["r/homeautomation", "r/Embedded", "OpenThread GitHub Discussions"],
+      "communities_cn": ["知乎", "CSDN", "B站"],
+      "focus": ["router/leader election behaviour", "SRP service registration", "border router NAT64", "sleepy end device polling", "TMF network diagnostics"],
+      "notes": "基于 802.15.4 的 IPv6 网状网，讨论落在角色选举、边界路由与服务发现，跟 Zigbee 的应用层私有模型不是一回事。"
+    },
+    "uwb": {
+      "label": "UWB (802.15.4z)",
+      "family": "FiRa Consortium",
+      "domains": ["embedded/wireless PHY", "embedded/sensor fusion"],
+      "communities_en": ["r/Embedded", "Hacker News", "X/Twitter"],
+      "communities_cn": ["知乎", "CSDN"],
+      "focus": ["TWR vs TDoA ranging", "DW3000 PDoA angle estimation", "clock drift calibration", "NLOS multipath mitigation", "FiRa MAC sessions"],
+      "notes": "厘米级测距与测角技术，玩家关心天线延迟标定与多径误差，常和 IMU 融合做室内定位，与 RSSI 指纹定位精度差一个量级。"
+    },
+    "nbiot": {
+      "label": "NB-IoT",
+      "family": "3GPP",
+      "domains": ["embedded/wireless PHY", "embedded/IoT cloud"],
+      "communities_en": ["r/IoT", "Hacker News", "X/Twitter"],
+      "communities_cn": ["CSDN", "微信公众号", "知乎"],
+      "focus": ["PSM and eDRX power budgets", "AT command state machines", "coverage vs LTE-M tradeoffs", "CoAP/UDP payload design", "SIM provisioning and attach"],
+      "notes": "授权频谱低功耗广域，模组厂以 AT 指令交付，用户算的是十几年电池寿命与穿透覆盖，跟 LoRa 的自建网关路线不同。"
+    },
+    "cat1": {
+      "label": "LTE Cat.1 / Cat.1 bis",
+      "family": "3GPP / 中国蜂窝模组生态",
+      "domains": ["embedded/wireless PHY", "embedded/IoT cloud"],
+      "communities_en": ["r/IoT", "Hacker News"],
+      "communities_cn": ["微信公众号", "CSDN", "B站", "知乎"],
+      "focus": ["Cat.1 vs Cat.4 cost/power tradeoff", "LuatOS scripting on module", "PPP over UART integration", "4G plus GNSS combo modules", "carrier attach time"],
+      "notes": "国内 2G 退网后的主力中速蜂窝，社区围绕合宙/移远模组的 AT 与脚本开发，和 NB-IoT 的差异在带宽与实时性更强。"
+    },
+    "ble-audio": {
+      "label": "Bluetooth LE Audio",
+      "family": "Bluetooth SIG",
+      "domains": ["embedded/BLE & protocol stacks", "embedded/audio DSP"],
+      "communities_en": ["r/Bluetooth", "r/Embedded", "Hacker News"],
+      "communities_cn": ["知乎", "CSDN", "微信公众号"],
+      "focus": ["LC3 frame size and bitrate", "CIS/BIS stream sync", "ISOAL latency budget", "hearing aid profile (HAF)", "codec capability negotiation"],
+      "notes": "基于 LC3 与等时通道的新音频栈，议题是同步、延迟与助听器场景，与经典 A2DP 的编码和拓扑都不同。"
+    },
+    "can-fd": {
+      "label": "CAN FD",
+      "family": "ISO 11898 / CiA",
+      "domains": ["embedded/bare-metal & drivers", "embedded/test & instrumentation"],
+      "communities_en": ["r/CANbus", "r/Embedded", "Hacker News"],
+      "communities_cn": ["CSDN", "知乎", "微信公众号"],
+      "focus": ["arbitration vs data phase timing", "SocketCAN and candump workflow", "sample point tuning", "transceiver loop delay", "UDS over ISO-TP"],
+      "notes": "车载与工控的差分总线升级版，实践集中在位定时、采样点与诊断协议栈，跟以太网 TSN 是两条不同的实时通信路线。"
+    },
+    "autosar": {
+      "label": "AUTOSAR",
+      "family": "AUTOSAR Partnership",
+      "domains": ["embedded/RTOS & scheduling", "embedded/secure boot"],
+      "communities_en": ["r/Embedded", "Hacker News", "X/Twitter"],
+      "communities_cn": ["CSDN", "知乎", "微信公众号"],
+      "focus": ["RTE runnable mapping", "OS counter and schedule tables", "MCAL driver configuration", "ara::com adaptive services", "SecOC message authentication"],
+      "notes": "整车电子架构的标准化软件栈，讨论是多层配置与工具链交付，个人爱好者几乎不碰，跟裸机 RTOS 项目处于不同抽象层。"
+    },
+    "modbus": {
+      "label": "Modbus",
+      "family": "Modbus Organization",
+      "domains": ["embedded/bare-metal & drivers", "embedded/test & instrumentation"],
+      "communities_en": ["r/PLC", "r/Embedded", "Hacker News"],
+      "communities_cn": ["CSDN", "知乎", "百度贴吧"],
+      "focus": ["RTU inter-frame gap timing", "register map scaling", "TCP transaction IDs", "RS-485 DE turnaround", "gateway polling strategy"],
+      "notes": "最简单也最普及的工业协议，问题往往出在帧间隔、地址映射和轮询节奏，不是协议规范本身。"
+    },
+    "ethercat": {
+      "label": "EtherCAT",
+      "family": "EtherCAT Technology Group",
+      "domains": ["embedded/motor control", "embedded/bare-metal & drivers"],
+      "communities_en": ["r/PLC", "r/Embedded", "Hacker News"],
+      "communities_cn": ["CSDN", "知乎", "微信公众号"],
+      "focus": ["distributed clock synchronisation", "PDO mapping size limits", "ESI XML device description", "ESC (LAN9252) integration", "cycle jitter measurement"],
+      "notes": "毫秒以下周期的运动控制总线，核心是分布式时钟对齐与从站 ESC 设计，与 Modbus 的寄存器轮询吞吐完全不是一个层级。"
+    },
+    "profinet": {
+      "label": "PROFINET",
+      "family": "PROFIBUS & PROFINET International",
+      "domains": ["embedded/RTOS & scheduling", "embedded/bare-metal & drivers"],
+      "communities_en": ["r/PLC", "r/Embedded", "Hacker News"],
+      "communities_cn": ["CSDN", "知乎"],
+      "focus": ["GSDML device description", "RT vs IRT classes", "IO device startup sequence", "conformance test classes", "switch topology planning"],
+      "notes": "西门子主导的工业以太网，工程重点在设备描述文件与一致性认证，跟 EtherCAT 的从站芯片路线互为竞争方案。"
+    },
+    "plc-siemens": {
+      "label": "Siemens PLC (S7-1200/1500)",
+      "family": "Siemens",
+      "domains": ["embedded/RTOS & scheduling", "embedded/test & instrumentation"],
+      "communities_en": ["r/PLC", "Hacker News", "X/Twitter"],
+      "communities_cn": ["CSDN", "B站", "百度贴吧", "知乎"],
+      "focus": ["TIA Portal project structure", "SCL vs ladder readability", "optimised vs standard DB access", "OB cycle/watchdog design", "S7 comms and OPC UA"],
+      "notes": "以 TIA Portal 为中心的自动化工程体系，讨论是扫描周期、数据块和调试习惯，与写固件的嵌入式工程师几乎不共享工具链。"
+    },
+    "esp-idf": {
+      "label": "ESP-IDF",
+      "family": "Espressif Systems",
+      "domains": ["embedded/RTOS & scheduling", "developer tools"],
+      "communities_en": ["r/esp32", "r/Embedded", "Hacker News", "X/Twitter"],
+      "communities_cn": ["CSDN", "B站", "掘金", "知乎"],
+      "focus": ["component manager dependencies", "sdkconfig drift across versions", "heap_caps memory placement", "IDF major version migration", "esp_timer vs FreeRTOS tick"],
+      "notes": "乐鑫官方框架，FreeRTOS 加 CMake/Kconfig 的工程体系，用户纠结版本升级与内存分区，和 Arduino 封装的极简开发模型对立。"
+    },
+    "platformio": {
+      "label": "PlatformIO",
+      "family": "PlatformIO Labs",
+      "domains": ["developer tools", "embedded/bare-metal & drivers"],
+      "communities_en": ["r/PlatformIO", "r/Embedded", "Hacker News"],
+      "communities_cn": ["CSDN", "掘金", "知乎"],
+      "focus": ["platformio.ini env matrix", "board manifest maintenance", "library dependency conflicts", "Unity unit tests on target", "custom upload and debug flags"],
+      "notes": "跨厂商的统一构建层，一个 ini 管多板多框架，痛点集中在依赖解析与上传调试配置，与厂商原生 IDE 的封闭体验形成对比。"
+    },
+    "micropython": {
+      "label": "MicroPython",
+      "family": "MicroPython project",
+      "domains": ["developer tools", "embedded/bare-metal & drivers"],
+      "communities_en": ["r/MicroPython", "r/Embedded", "Hacker News"],
+      "communities_cn": ["CSDN", "B站", "知乎"],
+      "focus": ["frozen modules and build size", "viper/native code emitters", "heap fragmentation control", "REPL over UART workflow", "uasyncio task design"],
+      "notes": "在 MCU 上跑 Python，靠 REPL 快速验证，关注冻结模块、内存碎片与原生加速，性能上限和 C 工程不在同一档。"
+    },
+    "circuitpython": {
+      "label": "CircuitPython",
+      "family": "Adafruit",
+      "domains": ["developer tools", "embedded/bare-metal & drivers"],
+      "communities_en": ["r/circuitpython", "r/adafruit", "Hacker News"],
+      "communities_cn": ["B站", "少数派", "知乎"],
+      "focus": ["board definition pin maps", "USB mass-storage code workflow", "Blinka on Linux SBCs", "displayio/vectorio drawing", "library bundle versioning"],
+      "notes": "面向教育与创客的 Python 固件，插上就是 U 盘改代码，生态围绕 Adafruit 库和显示屏外设，工程化能力弱于 MicroPython 底层玩法。"
+    },
+    "rust-embedded": {
+      "label": "Rust Embedded",
+      "family": "Rust Embedded Working Group",
+      "domains": ["embedded/bare-metal & drivers", "developer tools"],
+      "communities_en": ["r/rust", "r/Embedded", "Hacker News", "X/Twitter"],
+      "communities_cn": ["掘金", "知乎", "CSDN"],
+      "focus": ["embedded-hal trait versioning", "defmt with RTT logging", "probe-rs flashing and debugging", "no_std allocator choices", "PAC vs HAL layering"],
+      "notes": "把所有权模型带进裸机，讨论集中在 trait 抽象、日志与调试工具链，和 C 阵营的寄存器直写习惯差异明显。"
+    },
+    "tinygo": {
+      "label": "TinyGo",
+      "family": "TinyGo project",
+      "domains": ["developer tools", "embedded/bare-metal & drivers"],
+      "communities_en": ["r/golang", "r/Embedded", "Hacker News"],
+      "communities_cn": ["掘金", "知乎", "CSDN"],
+      "focus": ["goroutine scheduler on MCU", "machine.Pin driver API", "binary size shrinking", "wasm target output", "interrupt handling patterns"],
+      "notes": "用 Go 写单片机，靠 LLVM 后端裁剪运行时，用户看重协程模型与编译体积，与 C 工具链的调试体验仍有差距。"
+    },
+    "lvgl-community": {
+      "label": "LVGL",
+      "family": "LVGL",
+      "domains": ["embedded/GUI & HMI"],
+      "communities_en": ["r/Embedded", "LVGL Forum", "Hacker News"],
+      "communities_cn": ["B站", "CSDN", "微信公众号"],
+      "focus": ["partial refresh buffer sizing", "flush callback with DMA", "font conversion and binfonts", "style and theme inheritance", "SquareLine Studio export"],
+      "notes": "嵌入式 GUI 事实标准，难题是刷新带宽、字体资源与内存预算，和 Qt for MCU 的重型方案相比更贴近小屏与低 RAM。"
+    },
+    "qmk-keyboard": {
+      "label": "QMK / VIA",
+      "family": "QMK (olkb)",
+      "domains": ["developer tools", "embedded/bare-metal & drivers"],
+      "communities_en": ["r/MechanicalKeyboards", "r/olkb", "Hacker News"],
+      "communities_cn": ["B站", "知乎", "百度贴吧"],
+      "focus": ["layer and tap-dance semantics", "matrix scan and debounce", "VIA JSON keymap definitions", "split keyboard transport", "encoder and latency tuning"],
+      "notes": "客制化键盘固件生态，话题是键位语义、矩阵扫描与分体通信，用户是键盘玩家而非传统嵌入式工程师。"
+    },
+    "esphome": {
+      "label": "ESPHome",
+      "family": "ESPHome / Nabu Casa",
+      "domains": ["home automation", "embedded/IoT cloud"],
+      "communities_en": ["r/Esphome", "r/homeassistant", "Hacker News"],
+      "communities_cn": ["B站", "知乎", "少数派", "微信公众号"],
+      "focus": ["YAML component composition", "native API vs MQTT", "lambda custom logic", "OTA update strategy", "deep-sleep battery nodes"],
+      "notes": "用 YAML 声明式配置 ESP 设备并直连 Home Assistant，讨论围绕组件参数与 OTA，和 Tasmota 的运行时配置思路互为替代。"
+    },
+    "tasmota": {
+      "label": "Tasmota",
+      "family": "Tasmota project",
+      "domains": ["home automation", "embedded/IoT cloud"],
+      "communities_en": ["r/tasmota", "r/homeautomation", "Hacker News"],
+      "communities_cn": ["B站", "知乎", "什么值得买"],
+      "focus": ["template pin configuration", "Berry scripting", "MQTT discovery topics", "minimal vs full OTA builds", "energy monitoring calibration"],
+      "notes": "刷机改造成品智能设备的固件，用户多是折腾 Sonoff/涂鸦硬件，重点在引脚模板与 MQTT 主题，而非从零写固件。"
+    },
+    "openwrt": {
+      "label": "OpenWrt",
+      "family": "OpenWrt Project",
+      "domains": ["embedded/RTOS & scheduling", "cybersecurity"],
+      "communities_en": ["r/openwrt", "r/HomeNetworking", "OpenWrt Forum", "Hacker News"],
+      "communities_cn": ["B站", "知乎", "CSDN", "V2EX"],
+      "focus": ["image builder and feeds", "LuCI app packaging", "ubus/uci scripting", "DSA switch configuration", "kernel module backports"],
+      "notes": "路由器上的 Linux 发行版，玩家关心固件裁剪、交换芯片配置与插件生态，与 RTOS 阵营的自研固件完全是两套工程语言。"
+    },
+    "gstreamer": {
+      "label": "GStreamer",
+      "family": "GStreamer / freedesktop",
+      "domains": ["AI/computer vision", "embedded/audio DSP"],
+      "communities_en": ["r/gstreamer", "r/Embedded", "Hacker News"],
+      "communities_cn": ["CSDN", "知乎", "微信公众号"],
+      "focus": ["pipeline latency tuning", "appsrc/appsink integration", "v4l2src DMA buffer negotiation", "hardware decoder elements", "rtsp server deployment"],
+      "notes": "多媒体流水线框架，讨论是 caps 协商、零拷贝与硬件编解码，做视频网关和视觉前端的人绕不开它。"
+    },
+    "embassy": {
+      "label": "Embassy",
+      "family": "Embassy project",
+      "domains": ["embedded/bare-metal & drivers", "embedded/RTOS & scheduling"],
+      "communities_en": ["r/rust", "r/Embedded", "Hacker News", "X/Twitter"],
+      "communities_cn": ["掘金", "知乎", "CSDN"],
+      "focus": ["async executor over interrupts", "embassy-time tick configuration", "embassy-net with smoltcp", "stm32/rp HAL split", "embassy-boot DFU updates"],
+      "notes": "Rust 异步嵌入式运行时，用 async/await 替代抢占式任务，关注执行器唤醒与网络栈集成，和传统 RTOS 线程模型是两种并发范式。"
+    }
+  }
+}

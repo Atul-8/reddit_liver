@@ -1,0 +1,284 @@
+{
+  "events": {
+    "toolchain_broke": {
+      "en": [
+        "Yesterday I bumped esp-idf from 5.1 to 5.3 and the legacy SPI driver wouldn't even compile — half an hour later I rolled back and the project built again.",
+        "PlatformIO updated its espressif32 platform silently last week and my ESP32 project suddenly failed at partition table validation; pinning the platform version fixed it.",
+        "Zephyr 3.6 renamed a bunch of devicetree bindings, so my nRF52840 overlay stopped applying and every sensor read came back zero.",
+        "Rust stable jumped to 1.79 and my embedded-hal 0.2 driver now fights with hal 1.0 trait signatures — I forked the crate just to keep it compiling.",
+        "After upgrading Arduino core for RP2040 to 4.0, my PIO program's SM clock divider behavior changed and my WS2812 strip flickered like a strobe.",
+        "The STM32CubeIDE 1.15 update regenerated my HAL config and quietly wiped my custom clock tree — 72MHz became 16MHz and every UART byte was garbage.",
+        "pip pulled in CircuitPython 9 for my Sammy build and my 8-bit framebuffer code hit the new int-to-memory restrictions — spent the evening rewriting the blitter.",
+        "Meson + ninja toolchain update for my Pico SDK project broke the UF2 output path; the linker script moved and I got a 200KB 'binary' that wasn't flashable.",
+        "Gradle plugin update on a colleague's ESP32 Arduino CI bumped GCC from 8.4 to 13 and suddenly strict volatile warnings killed the build — had to add 40 suppressions.",
+        "I upgraded openocd via homebrew and my Black Magic Probe scripts stopped working because the target names changed from stm32f1x to the new IDF syntax.",
+        "TinyGo 0.33 dropped support for the board target I was using, so my little Go firmware for the Xiao RP2040 was frozen until I retargeted it."
+      ],
+      "cn": [
+        "昨天把 esp-idf 从 5.1 升到 5.3，老版 SPI 驱动直接编译不过，折腾半小时后回滚了，项目才又能构建。",
+        "PlatformIO 上周悄悄更新了 espressif32 平台，我的 ESP32 项目突然在分区表校验挂掉，把平台版本钉死才解决。",
+        "Zephyr 3.6 改了一堆 devicetree 绑定名，我的 nRF52840 overlay 不生效了，传感器读数全是零。",
+        "Rust 稳定版升到 1.79 后，我的 embedded-hal 0.2 驱动跟 hal 1.0 的 trait 签名打架，只能 fork 那个 crate 保编译。",
+        "RP2040 的 Arduino core 升到 4.0 后，PIO 程序的状态机分频行为变了，WS2812 灯带闪得像迪厅。",
+        "STM32CubeIDE 1.15 更新重新生成 HAL 配置，悄悄把我自定义的时钟树抹了——主频从 72MHz 变 16MHz，串口全是乱码。",
+        "pip 给我装了 CircuitPython 9，8 位帧缓冲代码撞上新版整数写内存限制，一晚上重写了 blitter。",
+        "Pico SDK 项目的 meson/ninja 工具链升级后 UF2 输出路径坏了，链接脚本挪位置，出来的『固件』200KB 根本烧不了。",
+        "同事在 CI 里升级 ESP32 Arduino 的 Gradle 插件，GCC 从 8.4 跳到 13，volatile 严格告警把构建搞炸，加了 40 条抑制。",
+        "homebrew 升级 openocd 后我的 Black Magic Probe 脚本失效，目标名从 stm32f1x 换成了新 IDF 语法。",
+        "TinyGo 0.33 砍掉了我用的板级 target， Xiao RP2040 上的 Go 固件只能停更，直到我重新移植。"
+      ]
+    },
+    "hardware_arrived": {
+      "en": [
+        "My ESP32-S3 devkit with the octal PSRAM landed from AliExpress today — silkscreen was crisp, the USB-C port is actually centered for once, and it booted to 240MHz on first flash.",
+        "Unboxed the RPi Pico 2 yesterday: it recognized the UF2 drag-and-drop bootloader instantly and my old Pico 1 blinky ran unmodified.",
+        "The Seeed XIAO nRF52840 finally cleared customs after three weeks — it's genuinely the size of my thumb and the antenna is impressively small.",
+        "Got my Waveshare 7.5-inch e-paper panel today; the flex connector scared me half to death seating it, but the default demo image rendered perfectly.",
+        "My LILYGO T-Display-S3 AMOLED arrived — first AMOLED I've owned where the blacks are actually black; ran LVGL's demo at 45fps out of the box.",
+        "The esp32-c6 dev board came in with the little RGB LED and 802.15.4 radio — joined my Zigbee network on the second flash attempt.",
+        "Just opened my Nintendo-styled RP2040 handheld board kit — the button feel is mushy but the PCB is purple and I love it.",
+        "AliExpress 'STM32F407VET6 core board' showed up: the crystal was mislabeled 8MHz but actually 25MHz, and only a clock config change saved me.",
+        "My long-awaited M5Stack CoreS3 arrived today — the capacitive touch is responsive and the built-in PMIC means no more dangling battery leads.",
+        "The Sipeed MaixCAM came with a heatsink pre-installed, which I didn't expect, and it decoded 4K H.264 in my first test.",
+        "Unboxed a 10-pack of CH32V003 breakout boards — 15 cents each and the RISC-V toolchain flashed them all successfully."
+      ],
+      "cn": [
+        "AliExpress 买的 ESP32-S3 八线 PSRAM 开发板今天到手——丝印清晰，USB-C 口难得居中，首次烧录就跑上 240MHz。",
+        "昨天开箱树莓派 Pico 2：UF2 拖拽 bootloader 秒识别，Pico 1 的 blinky 一行没改直接跑。",
+        "Seeed XIAO nRF52840 清关三周终于到了——真的只有拇指大，天线小得离谱。",
+        "微雪 7.5 寸电子纸面板今天到，排线插的时候吓得我半死，但默认演示图渲染完美。",
+        "LILYGO T-Display-S3 AMOLED 到货——第一次见到黑色是真黑的 AMOLED，LVGL demo 开箱就 45fps。",
+        "ESP32-C6 开发板带着 RGB 灯和 802.15.4 无线电来了，第二次烧录就加入了我的 Zigbee 网络。",
+        "刚拆一个 RP2040 掌机风格板卡套件——按键手感偏肉，但 PCB 是紫色的，我喜欢。",
+        "AliExpress 的 STM32F407VET6 核心板到了：晶振丝印写 8MHz 实际 25MHz，改了时钟配置才救回来。",
+        "盼了好久的 M5Stack CoreS3 今天到手——电容触摸跟手，内置 PMIC 再也不用挂电池线了。",
+        "Sipeed MaixCAM 出厂自带散热片，没想到，第一次测试就硬解了 4K H.264。",
+        "拆了十片装 CH32V003 最小系统板——一片一毛五，RISC-V 工具链全部烧录成功。"
+      ]
+    },
+    "debugging_hell": {
+      "en": [
+        "Spent two days on an I2C bus that randomly NACKed — turned out a 10cm jumper wire added just enough capacitance to break it at 400kHz; dropped to 100kHz and it's been solid.",
+        "My ESP32 would reboot every 40 seconds with no stack trace — finally found it: the brownout detector, because my cheap USB cable dropped 0.4V under WiFi TX bursts.",
+        "Three evenings lost to a CAN bus where only node 3 heard nothing — a single cold solder joint on its transceiver's RX pin, invisible until I probed with a multimeter.",
+        "Chased a 'memory corruption' in my STM32 project for a week that was actually DMA writing to a buffer the linker moved after I added one variable.",
+        "My nRF52 BLE peripheral connected then dropped after 2 seconds — root cause was an assert in the SoftDevice when I passed an unaligned characteristic UUID.",
+        "Racked my brain for four hours over GPIO14 reading 1.6V as 'high' on a 3.3V ESP32 — the pin was a strapping pin with an onboard pullup I didn't know about.",
+        "A week of flaky SPI reads on the Pico traced to the DMA channel stealing cycles mid-transfer — adding a busy-wait fence after each chunk fixed it.",
+        "My custom PCB's RTC drifted 4 minutes a day — turned out I loaded the 32.768kHz crystal with the wrong capacitance, off by 6pF from the datasheet formula.",
+        "Spent an entire weekend on a watchdog reboot loop that only happened with the case closed — the SD card's write current browned out the rail when the enclosure trapped heat.",
+        "Two days debugging why my Rust embedded firmware hard-faulted only in release builds — an inlined interrupt handler and a volatile read got reordered.",
+        "The Zephyr sample worked, my port didn't: six hours until I noticed my prj.conf had a trailing space inside a Kconfig symbol name."
+      ],
+      "cn": [
+        "两天查 I2C 总线随机 NACK——最后发现是一根 10cm 杜邦线增加的电容刚好让 400kHz 挂掉，降到 100kHz 稳如老狗。",
+        "ESP32 每 40 秒重启且无栈回溯——最终确认是欠压检测：劣质 USB 线在 WiFi 发射时压降 0.4V。",
+        "三个晚上查 CAN 总线上只有 3 号节点收不到——收发器 RX 引脚一个冷焊点，万用表怼上去才现形。",
+        "追了一周的 STM32『内存损坏』其实是 DMA 在写一个加了新变量后被链接器挪走的缓冲区。",
+        "nRF52 BLE 外设连上 2 秒就掉——根因是传给 SoftDevice 的特征 UUID 没对齐触发了 assert。",
+        "纠结四小时：ESP32 的 GPIO14 读出来 1.6V 算『高电平』——那是带板载上拉的 strapping 引脚，我不知道。",
+        "Pico 上的 SPI 读数闪断排查一周，是 DMA 通道在传输中抢周期，每个块后面加 busy-wait 屏障才好。",
+        "自制板 RTC 一天漂 4 分钟——32.768kHz 晶振负载电容配错，跟数据手册公式差了 6pF。",
+        "整个周末耗在一个只合外壳才触发的看门狗重启循环——外壳闷热导致 SD 卡写入电流把电源轨拉垮。",
+        "两天调试 Rust 嵌入式固件为什么只在 release 构建 hard fault——内联的中断处理函数和 volatile 读被重排了。",
+        "Zephyr 官方样例能跑、我的移植不能：折腾六小时才发现 prj.conf 的 Kconfig 符号名里多了个尾随空格。"
+      ]
+    },
+    "shipping_delay": {
+      "en": [
+        "My JLCPCB order has been 'in production' for 9 days now — their notice says the 2oz copper backlog pushed my panel to next Tuesday.",
+        "The RP2040 chips I ordered from a UC inventory seller went 'shipped' two weeks ago and tracking still says 'accepted by carrier' in Shenzhen.",
+        "AliExpress '15-day delivery' ESP32-S3 modules arrived on day 47 — the listing even auto-refunded me before the package landed.",
+        "Mouser split my order to ship the in-stock W25Q128 flash, and the backordered STM32H7 is now quoting week 34 of 2027.",
+        "DHL customs held my Seeed order for five days over a $9 under-declaration on the invoice — paid the duty plus a handling fee more than the parts.",
+        "My e-paper display supplier said 'dispatched today' on Monday and it's still showing the same label printed, no movement, five days later.",
+        "The nRF52840 shortage hit small distributors hardest: my usual source bumped lead time from 6 weeks to 22, so I redesigned the board for the C3 instead.",
+        "Ordered a WaveShare 4.3inch DSI panel Nov 5, it's Dec 20 and the parcel only just left Hong Kong per the tracking scan.",
+        "Two of the five ESP32-C6 devkits in my order arrived, the other three are stuck in a 'sorting center' scan loop for 11 days.",
+        "My Adafruit order sat in 'pre-shipment' USPS purgatory for 8 days before moving one zip code at a time across the state.",
+        "LCSC's 'same-day shipping' was true, but the SF Express line to my city got suspended — 6 days of zero movement."
+      ],
+      "cn": [
+        "嘉立创的订单『生产中』卡了 9 天——公告说 2oz 铜厚积压，拼版推到下周二。",
+        "从库存商订的 RP2040 芯片两周前就显示『已发货』，物流至今还是深圳『快件已揽收』。",
+        "AliExpress『15 天达』的 ESP32-S3 模组第 47 天才到——页面在我收货前就自动退款了。",
+        "Mouser 把在库的 W25Q128 flash 拆单先发，缺货的 STM32H7 现在报价到 2027 年第 34 周。",
+        "DHL 因发票少报 9 美元把我的 Seeed 包裹扣关 5 天——补的关税加手续费比零件还贵。",
+        "电子纸供应商周一说『今日发出』，五天过去物流还停在同一张已打印的面单上。",
+        "nRF52840 缺货把小分销商打惨了：常购渠道交期从 6 周涨到 22 周，我干脆把板子改成了 C3 方案。",
+        "11 月 5 日订的微雪 4.3 寸 DSI 屏，到 12 月 20 日物流扫描才显示包裹刚离开香港。",
+        "订单里五块 ESP32-C6 开发板到了两块，另外三块在『分拣中心』扫描循环里卡了 11 天。",
+        "Adafruit 的包裹在 USPS『预发货』炼狱里躺了 8 天，然后一个邮编一个邮编地爬完整个州。",
+        "立创创『当日发货』倒是真的，但到我市的顺丰线路停运——零物流动态整整 6 天。"
+      ]
+    },
+    "community_drama": {
+      "en": [
+        "The ESPHome maintainers closed 14 PRs in one sweep citing 'stale by policy' and half the contributors revolted in a 300-comment thread.",
+        "A well-known Zephyr contributor forked the project's northbound repo over licensing of vendor blobs and the GitHub discussions turned into a two-week flame war.",
+        "Our local makerspace Discord exploded over whether KiCad 8's new push-and-shout router made manual routing 'obsolete' — two mods resigned.",
+        "The Arduino IDE 2.x team got roasted again for ignoring plugin API requests for 18 months; one library author yanked his crates in protest.",
+        "A Reddit r/embedded thread on 'STM32 vs ESP32 for commercial products' hit 900 comments and the OP deleted everything after a vendor rep joined in.",
+        "The popular FastLED fork drama: the fork's author claimed the upstream ignored safety PRs, upstream called it 'a land grab', both repos got locked.",
+        "Hackaday's comment section went nuclear over a project using AI-generated schematics — the author doubled down and lost his job tip line feature.",
+        "KiCad vs Altium creators clashed live on a stream about switching costs; the clip got posted to Twitter and both fandoms tore each other apart for a week.",
+        "The Tasmota maintainer threatened to abandon the project after a sponsor pulled out mid-year; community rallied and hit the funding goal in 36 hours.",
+        "Marlin vs Klipper flame war reignited on r/3Dprinting after a benchy benchmark post, locked at 400+ comments.",
+        "A senior Meshtastic dev resigned publicly over how the BBS feature was merged without review — the issue thread is still open three months later."
+      ],
+      "cn": [
+        "ESPHome 维护者一次关闭 14 个 PR，理由是『按策略过期』，贡献者们在 300 楼的帖子里集体炸锅。",
+        "一位知名 Zephyr 贡献者因厂商 blob 的授权问题 fork 了北向仓库，GitHub Discussions 烧了两周。",
+        "我们本地创客空间的 Discord 因为『KiCad 8 的推挤布线是否让手工布线过时』吵翻天，两个管理员辞职。",
+        "Arduino IDE 2.x 团队因为 18 个月无视插件 API 请求再次被喷，一个库作者怒撤了自己的仓库抗议。",
+        "r/embedded 上『商用选 STM32 还是 ESP32』的帖子冲到 900 评论，厂商代表下场后楼主全删了。",
+        "FastLED 那场 fork 大戏：fork 作者称上游无视安全 PR，上游说这是『抢地盘』，两个仓库都被锁了。",
+        "Hackaday 评论区因一个用 AI 生成原理图的项目炸了——作者嘴硬还上头了，最后社死。",
+        "KiCad 与 Altium 作者在直播里现场对线迁移成本，切片被搬上 Twitter，两边粉丝互撕一整周。",
+        "Tasmota 维护者因赞助商年中撤资扬言弃坑，社区 36 小时众筹达成目标把人劝回来了。",
+        "r/3Dprinting 一条 benchy 跑分帖重新点燃 Marlin vs Klipper 圣战，400+ 评论被锁定。",
+        "Meshtastic 一位资深开发者因 BBS 功能未经评审合并公开辞职，issue 三个月了还挂着。"
+      ]
+    },
+    "got_helped": {
+      "en": [
+        "Posted my garbled ST7789 output on the r/embedded Discord at midnight and a stranger walked me through finding the SPI mode mismatch in under 20 minutes.",
+        "A Random Nerd Tutorials commenter spotted my missing GPIO pull-down on a latching relay circuit I'd stared at for two weeks.",
+        "After my forum post about PCA9685 channels outputting 60Hz instead of 50Hz, someone replied with a single register snippet — it was the LED0_ON_H bit I'd misread.",
+        "The espressif/esp-idf GitHub issue triager reproduced my WPA3 crash on a C6 board I don't own and posted a workaround PR the same day.",
+        "When my PlatformIO build died with a cryptic 'region RAM overflowed', a reply linked a linker script patch with a two-line explanation that saved my weekend.",
+        "A retired Phillips engineer in a hobbyist group explained why my I2C level shifter topology was backwards and sketched the correct BSS138 wiring in Paint.",
+        "Someone on the Meshtastic forum debugged my node's constant reboots from a photo of my battery connector alone — corroded crimp, 100% correct.",
+        "The KiCad forum user 'eengineer' redrew my awful USB differential pair routing overnight and explained length matching with actual numbers.",
+        "I asked a 'dumb question' about NEC IR timing on EEVblog and got three separate detailed scope captures from strangers within an hour.",
+        "After two days of STM32 CAN filter confusion, a GitHub gist linked in a reply showed exactly the mask/id math for extended frames I was missing.",
+        "A stranger on the Pico Discord pointed out my PIO program was missing the wrap target — one line, and my WS2812 matrix finally painted correctly."
+      ],
+      "cn": [
+        "半夜在 r/embedded 的 Discord 贴出 ST7789 花屏截图，一个陌生人 20 分钟内带我定位到 SPI 模式不匹配。",
+        "Random Nerd Tutorials 的评论者一眼看出我自锁继电器电路里缺的 GPIO 下拉，那电路我盯了两周。",
+        "论坛发帖问 PCA9685 通道输出 60Hz 不是 50Hz，有人回了一条寄存器代码——是我读错的 LED0_ON_H 位。",
+        "espressif/esp-idf 的 GitHub 分诊员在没有 C6 板子的情况下复现了我的 WPA3 崩溃，当天就贴出 workaround PR。",
+        "PlatformIO 报出费解的『region RAM overflowed』，一条回复链到链接脚本补丁加两行解释，救了我的周末。",
+        "退休飞利浦工程师在爱好者群里指出我的 I2C 电平转换拓扑接反了，还用画图工具手绘了正确的 BSS138 接线。",
+        "Meshtastic 论坛有人光看我电池接头的照片就定位了节点不停重启——压接件腐蚀，全对。",
+        "KiCad 论坛用户 eengineer 一夜之间重画了我惨不忍睹的 USB 差分走线，还用实际数字讲了等长匹配。",
+        "在 EEVblog 问了个『蠢问题』关于 NEC 红外时序，一小时内收到三份陌生人发来的详细示波器截图。",
+        "STM32 CAN 过滤器让我困惑两天，回复里链的一份 GitHub gist 精确给出了扩展帧的掩码/ID 计算。",
+        "Pico Discord 的陌生人指出我的 PIO 程序少了 wrap target——就一行，WS2812 点阵终于画对了。"
+      ]
+    },
+    "demo_failed": {
+      "en": [
+        "My e-ink name badge demo at the meetup froze mid-refresh because I never handled the SPI busy flag — 40 people watched the panel hold a torn frame for two minutes.",
+        "Live-streamed my BLE proximity sensor and it paired to my neighbor's earbuds instead of the peripheral — had to pull the battery and restart the whole demo.",
+        "At the school science fair, my line-following robot worked on the test mat but skipped the track on the demo's glossy floor — reflectance was totally different.",
+        "My 'smart mailbox' hackathon demo failed because the postal van's metal roof blocked GPS at exactly 10:30 when the judges walked up.",
+        "Demoed the solar weather station on the cloudiest week of the month — supercap stayed under boot threshold and the display showed the previous day's data.",
+        "During the campus open day, my ESP32-CAM face recognition crashed on a stranger wearing a very shiny jacket — light glare destroyed the model's confidence.",
+        "My small porch light automation demo at the makerspace triggered the space's actual fire door sensor and the whole building alarm went off.",
+        "Presented the RFID door lock, and a demo card from a previous decade of the project was still enrolled — I unlocked a door I meant to show rejecting access.",
+        "At my first lightning talk, the HDMI-to-eDP bridge board refused to power from the venue's projector USB port — 5 minutes of black screen, then I passed the board around.",
+        "Showed off the motorized camera slider to a client and the A4988 driver's thermal shutdown kicked in at step 40 of 60 — it just stopped, silently.",
+        "My karaoke-lyric e-paper sign worked perfectly at home, then at the venue the 2.4GHz band was so congested that OTA updates took 4 minutes per screen."
+      ],
+      "cn": [
+        "聚会上演示电子墨水名牌，刷新中途卡死——我没处理 SPI 忙标志，40 个人看着面板撕裂的帧停了两分钟。",
+        "直播 BLE 接近传感器，结果配对到了邻居的耳机而不是外设——拔电池重启整个演示。",
+        "科技节上我的循迹小车在测试垫上好好的，到演示现场的亮面地板就冲出赛道——反射率完全不同。",
+        "黑客马拉松演示『智能信箱』，评委走过来那 10:30，邮政车的金属车顶正好挡住 GPS。",
+        "在当月最阴的一周演示太阳能气象站——超级电容没到启动阈值，屏幕显示的还是前一天的数据。",
+        "校园开放日，ESP32-CAM 人脸识别在一件超亮面外套的路人身上崩溃——反光把模型置信度打没了。",
+        "在创客空间演示小夜灯自动化，结果触发了空间真正的消防门传感器，整栋楼的警报响了。",
+        "演示 RFID 门禁时，一张十年前项目的演示卡还在白名单里——我亲手打开了一扇本想演示拒绝的门。",
+        "第一次闪电演讲，HDMI 转 eDP 桥板死活不肯用现场投影仪的 USB 供电——黑屏五分钟，最后传板子给大家看。",
+        "给客户演示电动滑轨相机，A4988 驱动在 60 步中的第 40 步热关断——无声地停住了。",
+        "歌词墨水屏在家完美，到现场 2.4GHz 拥挤到 OTA 更新一块屏要 4 分钟。"
+      ]
+    },
+    "found_alternative": {
+      "en": [
+        "After fighting the CC2530 for months, I switched my mesh to ESP-NOW and cut latency from 900ms to 12ms while deleting 2000 lines of code.",
+        "Ditched my $40 CAN analyzer for a $6 ESP32-C3 with the candump + slcan firmware — does everything I actually needed.",
+        "Replaced my hand-rolled MQTT broker config with EMQX's single-container setup and finally got retained messages working reliably.",
+        "Swapped the LM2596 buck for an ME6211 LDO on my sensor node after realizing the switching noise was ruining my ADC humidity readings.",
+        "Moved my nRF52 firmware from hand-written SoftDevice handlers to Zephyr's Bluetooth stack and gained mesh support for free.",
+        "Replaced my fragile Node-RED flows with a 200-line ESPHome config for the whole greenhouse — YAML, honestly, and it's more reliable.",
+        "Abandoned the DS18B20 chain after the third phantom reading and switched to SHT40 sensors — the I2C bus never lies to me.",
+        "My custom G-code sender for the CNC was bugging out; CNCjs plus a $12 Raspberry Pi Zero 2 W replaced 900 lines of my Python.",
+        "Switched from hand-soldered protoboards to JLC assembly — 5 boards for $8 total changed how I prototype entirely.",
+        "Retired my Arduino Nano + nRF24L01 link for two $4 XIAO ESP32C3s with ESP-NOW; range doubled, code halved.",
+        "Gave up on the quirky CH340 drivers on Windows 11 and moved all my dev boards to native USB MCUs — no more driver roulette."
+      ],
+      "cn": [
+        "和 CC2530 搏斗几个月后，把组网换成了 ESP-NOW，延迟从 900ms 降到 12ms，还删了两千行代码。",
+        "扔掉 40 美元的 CAN 分析仪，换成 6 美元的 ESP32-C3 刷 candump + slcan 固件——我需要的它全有。",
+        "把手工配置的 MQTT broker 换成 EMQX 单容器部署，retained 消息终于稳定了。",
+        "意识到开关噪声毁了 ADC 湿度读数后，把传感器节点的 LM2596 降压换成了 ME6211 LDO。",
+        "nRF52 固件从手写 SoftDevice 处理器迁到 Zephyr 蓝牙栈，白赚了 mesh 支持。",
+        "把脆弱的 Node-RED 流程换成 200 行 ESPHome 配置管整个温室——是 YAML，但说实话更可靠。",
+        "DS18B20 链第三次出幽灵读数后弃用，换成 SHT40 传感器——I2C 总线从不骗我。",
+        "自写的 G-code 发送器毛病不断，CNCjs 加一块 12 美元的 Zero 2 W 替掉了我 900 行 Python。",
+        "从手焊洞洞板转向嘉立创贴片——8 美元 5 片板彻底改变了我的打样方式。",
+        "Arduino Nano + nRF24L01 链路退役，换两块 4 美元的 XIAO ESP32C3 跑 ESP-NOW：距离翻倍，代码减半。",
+        "受够了 Windows 11 上抽风的 CH340 驱动，开发板全部改用带原生 USB 的 MCU——不再玩驱动轮盘。"
+      ]
+    },
+    "vendor_disappointed": {
+      "en": [
+        "The 'ESP32-S3 with 16MB flash' from a no-name AliExpress seller actually had 8MB — esptool's chip detection doesn't lie, and the seller ghosted my dispute.",
+        "The crowdfunded LoRa smartwatch promised 6-month battery; mine dies in 9 days and the firmware repo hasn't seen a commit since launch.",
+        "Waveshare's e-paper wiki example code was for a different panel revision — pins B and C swapped, took me an hour and a support ticket to confirm they won't update the docs.",
+        "The vendor's 'OTA-ready' smart plug shipped with a locked bootloader and a signed firmware chain they refuse to publish keys for.",
+        "My $90 'industrial grade' RS485 sensor returned CRC errors above 35°C; vendor support suggested 'try lowering the baud rate' and closed the ticket.",
+        "Ordered the dev board advertised with 'USB-DFU bootloader' — it ships with a blank chip and a QR code to a dead documentation site.",
+        "The AC relay module's spec sheet said 10A; at 6A the terminal plastic started softening after 40 minutes — they swapped the photo in the listing, not the part.",
+        "Company X's SDK promised Linux support 'Q3'; it's mid-Q4, the GitHub milestone keeps slipping, and their Discord mod just says 'soon' for five months.",
+        "The official ESP32-S3-Box-3 replacement screen I bought doesn't fit the new revision — their own accessory is incompatible with their own board.",
+        "Paid extra for DHL shipping from a Chinese sensor vendor, then they shipped via Yunexpress anyway and pocketed the difference.",
+        "The 'open-source' robot dog's GitHub only contains an empty skeleton — hardware schematic files are 'coming soon' for 14 months."
+      ],
+      "cn": [
+        "无牌 AliExpress 卖家的『16MB flash ESP32-S3』实际是 8MB——esptool 检测不会骗人，卖家对纠纷已读不回。",
+        "众筹的 LoRa 智能表承诺 6 个月续航；我的 9 天就没电，固件仓库发布后再无提交。",
+        "微雪电子纸 wiki 的示例代码对应另一版面板——B、C 引脚反了，耗一小时加工单才确认他们不打算改文档。",
+        "厂商『支持 OTA』的智能插座出厂锁了 bootloader，固件签名链的密钥他们拒绝公开。",
+        "90 美元的『工业级』RS485 传感器超过 35°C 就 CRC 报错；客服建议『试试降低波特率』然后关了工单。",
+        "宣传页写着『带 USB-DFU bootloader』的开发板到手是空芯片加一个指向失效文档站的二维码。",
+        "继电器模块规格书写 10A；6A 下 40 分钟接线端子塑料开始变软——他们换的是商品页照片，不是零件。",
+        "X 公司 SDK 承诺『Q3 支持 Linux』；现在 Q4 过半，GitHub 里程碑一拖再拖，Discord 管理员说了五个月『快了』。",
+        "买的官方 ESP32-S3-Box-3 替换屏装不上新版机身——他们自己的配件配不上自己的板子。",
+        "给中国传感器厂商多付了 DHL 运费，结果走的是云途，差价进了他们口袋。",
+        "那只『开源』机器狗的 GitHub 只有空壳——硬件原理图『即将开源』了 14 个月。"
+      ]
+    },
+    "small_win": {
+      "en": [
+        "After three weekends, my ESP32 finally posted a 0.9µA deep sleep reading on the cheap UNI-T meter — the trick was cutting the power LED trace.",
+        "Got my first OTA update working on the e-paper sign tonight: 30 seconds, no manual reflash, and it kept the config through the reboot.",
+        "My DIY weather node survived its first real thunderstorm — 38mm of rain, the IP67 potting held, and it reported every 5 minutes without a hiccup.",
+        "The custom PCB rev B came back and worked on the FIRST power-up — rev A's four bodge wires are now history and I framed the old board.",
+        "Finally hit 30fps on the ESP32-S3 driving a 320x240 ST7789 with my hand-tuned line-blitting loop — no PSRAM writes in the hot path anymore.",
+        "My self-hosted MQTT + Node-RED dashboard has now run 100 days straight on a Pi Zero — uptime record for anything I've built.",
+        "Calibrated the NTC thermistor curve today and the ReadTemp matches my lab thermometer within 0.2°C across 5–60°C.",
+        "First time flashing the CH32V003 with just wlink and a $2 programmer — the whole toolchain cost less than lunch and it works.",
+        "My WS2812B matrix finally renders animations without flicker after discovering the 3.3V logic needs a sacrificial first LED at 5V.",
+        "Broke 1km LoRa range today with a $5 antenna on the roof — RSSI -97dBm and 100% packet delivery on 20-byte payloads.",
+        "The battery gauge on my handheld now reads true after implementing coulomb counting — within 3% of measured discharge over a full cycle."
+      ],
+      "cn": [
+        "耗了三个周末，ESP32 终于在便宜的优利德表上测出 0.9µA 深睡电流——诀窍是割断电源 LED 走线。",
+        "今晚墨水屏招牌第一次 OTA 成功：30 秒完成，免手动重烧，重启后配置还保留。",
+        "自制气象节点扛过了第一场真雷雨——38mm 降雨，IP67 灌封没漏，每 5 分钟上报一次零故障。",
+        "自制 PCB B 版回来首次上电就正常工作——A 版的四根飞线成历史，旧板子我裱起来了。",
+        "ESP32-S3 驱动 320x240 ST7789 终于跑上 30fps，靠手调的逐行 blit 循环——热路径里再无 PSRAM 写入。",
+        "自建 MQTT + Node-RED 面板在 Pi Zero 上连续跑了 100 天——我做过的一切东西的运行时间纪录。",
+        "今天校准了 NTC 热敏电阻曲线，5–60°C 区间读数与实验室温度计误差不到 0.2°C。",
+        "第一次只用 wlink 和 2 美元编程器给 CH32V003 烧录——整套工具链不到一顿饭钱，而且能用。",
+        "发现 3.3V 逻辑驱动 5V WS2812B 需要一颗『祭品』首灯后，点阵终于不闪了。",
+        "今天用屋顶 5 美元天线把 LoRa 距离破 1 公里——RSSI -97dBm，20 字节载荷 100% 送达。",
+        "实现库仑计后，掌机的电量计终于准了——整个放电循环误差 3% 以内。"
+      ]
+    }
+  }
+}

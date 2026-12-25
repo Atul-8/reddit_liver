@@ -1,0 +1,673 @@
+{
+  "channels": {
+    "r/esp32": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "必须挂 flair（Project / Question / News / Guide），无 flair 的帖子会被 AutoMod 直接删除，作者常常在 r/esp32 里问「为什么我的帖子不见了」",
+        "发项目帖要贴实物照片或示波器/串口日志截图，只写「我做了一个 ESP32 项目」+ 仓库链接的帖子基本零互动",
+        "报功耗、启动时间、内存占用这类数字比形容词有用，写「深睡 12µA」比写「超低功耗」更能拿到回复",
+        "涉及 ESP-IDF 版本的问题必须写明 IDF 版本号与开发板型号（ESP32-S3 / C3 / C6），否则第一条回复就是「which board which IDF」"
+      ],
+      "title_style": "直陈技术点，常带型号或数字，例如「ESP32-C6 deep sleep 12µA with ULP wake on GPIO」。",
+      "killer_mistake": "把自家产品/课程链接塞进「Project」帖里当软广，版规明确要求先有社区贡献再推广，账号历史空白会被当 spam 删帖封号。"
+    },
+    "r/esp8266": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "mixed",
+      "moderation": "medium",
+      "self_promo": "restricted",
+      "format_norms": [
+        "新手问答会被引导去读 wiki 和「ESP8266 Beginner's Guide」，重复问「怎么接线烧录」的帖子容易被无视",
+        "发项目必须说明用的是 NodeMCU / Wemos D1 mini / 裸模块哪一种，不同板子的 GPIO 限制差别很大",
+        "贴代码请用代码块而不是截图，截图代码的帖子常被要求「paste the code」",
+        "固件层面的讨论默认提 ESP8266 Arduino Core 或 ESPHome，不写清框架会被反复追问"
+      ],
+      "title_style": "问题式或成果式短标题，带板名，例如「Wemos D1 mini resets every 60s on WiFi connect」。",
+      "killer_mistake": "把 ESP32 的问题发到这里——版规要求 ESP32 相关去 r/esp32，发错会被 mod 直接移走。"
+    },
+    "r/RTLSDR": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "medium",
+      "self_promo": "allowed",
+      "format_norms": [
+        "晒接收成果必须贴瀑布图或解调截图，配上频率、天线型号、软件（SDR# / GQRX / SDR++），纯文字描述收到什么没人信",
+        "问「这是什么信号」要给出中心频率、采样率、录音片段，否则回复只有「need more info」",
+        "天线 DIY 帖喜欢尺寸图和驻波/增益实测，只发成品照会被问「what's the SWR」",
+        "法律边界是常驻话题，涉及解密/干扰的提问会被提醒当地法规"
+      ],
+      "title_style": "频率 + 现象的组合式标题，例如「137.1 MHz NOAA-19 APT pass over EU, 137MHz QFH」。",
+      "killer_mistake": "发商业 SDR 产品链接当教程——社区反感带 affiliate 的「我推荐这款」帖，容易被举报为营销。"
+    },
+    "r/embedded": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "提问必须给出 MCU 型号、工具链、编译器版本和最小复现代码，否则会被 mod 以 low-effort 删除",
+        "博客/视频链接只有在正文里附带完整技术摘要才不会被删，纯链接帖一律算 self-promo",
+        "「求职/招聘」有专门的 weekly thread，单独发会被移除",
+        "讨论 RTOS、链接脚本、启动流程这类底层话题时，贴 map 文件或反汇编片段能显著提高回复质量"
+      ],
+      "title_style": "一句话技术命题，常含芯片家族，例如「STM32F4 hardfault only after enabling I-cache」。",
+      "killer_mistake": "把「帮我看看这个商业项目怎么报价/找外包」发进来——版规禁止商业外包与招聘帖，直接删。"
+    },
+    "r/embeddedlinux": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "medium",
+      "self_promo": "restricted",
+      "format_norms": [
+        "发 Yocto/Buildroot 问题要贴出层名、配方名和完整报错日志，只贴一行 error 的帖子会被要求重发",
+        "板级支持讨论默认要说明 SoC 型号与内核版本（如 i.MX8M Plus / 6.6.y），否则无法定位",
+        "发自建镜像/OTA 方案时社区更认 diff 和 patch，而不是截图里的菜单",
+        "产品化的商业内容（模组厂、方案商）需要有实质技术信息，纯宣传会被踩"
+      ],
+      "title_style": "构建系统 + 具体失败点，例如「Yocto kirkstone do_rootfs fails on custom layer」。",
+      "killer_mistake": "把通用 Linux 桌面问题（Ubuntu 装驱动）发到这里——这个版只谈嵌入式目标板，跑偏会被 mod 提示去 r/linuxquestions。"
+    },
+    "r/electronics": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "mixed",
+      "moderation": "medium",
+      "self_promo": "restricted",
+      "format_norms": [
+        "晒作品要 photo + 原理图，单张成品照的帖子评论第一条几乎总是「schematic?」",
+        "「这个元件是什么/怎么修」类问题要求清晰照片和型号丝印，糊图会被要求重拍",
+        "带市电（mains）的项目会被反复提醒安全，涉及 220V 的帖子容易被锁",
+        "教程/视频链接允许，但正文必须写清关键步骤，纯导流会被当广告"
+      ],
+      "title_style": "朴素描述型，例如「First PCB with an ATtiny85, works but LED flickers」。",
+      "killer_mistake": "发「求推荐买哪款电源/示波器」并附上自己的带货链接——版规禁止联盟营销，账号会被标记。"
+    },
+    "r/arduino": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "mixed",
+      "moderation": "medium",
+      "self_promo": "restricted",
+      "format_norms": [
+        "新手项目（LED、舵机、温湿度）欢迎，但要有视频或照片证明跑起来了，纯文字「我打算做」没人回",
+        "代码问题请贴完整 sketch 或 pastebin，并说明板子型号（Uno/Nano/ESP32 兼容板）",
+        "「帮我写作业/毕业设计」会被 mod 删除，版规明确禁止代做",
+        "套件/店铺推广只在特定 flair 或 weekly thread 里容忍，主版发链接容易被举报"
+      ],
+      "title_style": "口语化成果标题，常带感叹，例如「Finally got my plant watering rig working after 3 burnt sensors」。",
+      "killer_mistake": "把「我卖 Arduino 套件，来看看」当第一条帖子发——无历史账号的商店链接是此版最典型的封禁原因。"
+    },
+    "r/FPGA": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "必须写清器件与工具链（Xilinx Vivado 2023.2 / Intel Quartus / Lattice Diamond / openXC7），只说「FPGA 上跑不通」无法回答",
+        "时序问题要贴 timing report 摘要或关键路径，社区对「贴报告」的期待远高于其他硬件版",
+        "发项目欢迎 repo 链接，但需要附资源占用（LUT/FF/BRAM）与最高频率，否则评价只有「cool」",
+        "「学 FPGA 该买哪块板」有周经帖，重复提问会被引导去 wiki"
+      ],
+      "title_style": "技术规格式，例如「RV32I core on Artix-7: 78 MHz, 1.2k LUTs」。",
+      "killer_mistake": "把 HLS 生成的「一行 C 变硬件」当卖点做推广——此版对 HLS 营销极度敏感，容易被群嘲并被 mod 以低质量推广处理。"
+    },
+    "r/AskElectronics": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "banned",
+      "format_norms": [
+        "提问必须附照片/原理图/型号丝印三件套之一，标题写「what is this component」但不给图的帖子会被 mod 直接删",
+        "维修类问题要说明设备型号、供电情况、已测过的电压，社区默认先查 wiki 的「READ THIS BEFORE POSTING」",
+        "禁止代做作业与商业设计外包，被判定为「design for me」的帖子会被锁",
+        "所有自我推广（YouTube、网店、课程）一律禁止，链接会被 AutoMod 拦"
+      ],
+      "title_style": "极简问题式，例如「Identify this 6-pin SMD on a dashcam board」。",
+      "killer_mistake": "问「这个电路怎么设计」却不给任何约束条件（电压/电流/负载）——这是此版被删帖最常见的原因，被称为「no context post」。"
+    },
+    "r/hardware": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "mixed",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "传闻必须挂 Rumor flair 并给出来源链接，无来源的「听说 RTX 50 系要涨价」会被删",
+        "评测/开箱要写实测数据（功耗、温度、跑分），只贴厂商参数表会被当广告",
+        "「我该买哪台笔记本」属于被引导到 r/SuggestALaptop 的内容，主版会被移除",
+        "拆解与失效分析（teardown）是此版最受欢迎的形式，需要清晰微距图"
+      ],
+      "title_style": "新闻式陈述句，例如「Framework 13 AMD board draws 4.2W idle, measured」。",
+      "killer_mistake": "把自己的店铺或联盟链接混在「好价」帖里——此版对 affiliate 链接零容忍，直接封禁。"
+    },
+    "r/PrintedCircuitBoard": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "banned",
+      "format_norms": [
+        "Review 帖必须同时给原理图 + 布局图（顶层/底层），并写清层数、板厚、目标工艺，只发 3D 渲染图会被要求补图",
+        "标题需带 [Review Request] / [Showcase] 之类前缀，无前缀的帖子会被 mod 提示修改",
+        "禁止任何板厂、EDA、元器件的推广与折扣码，这是该版最硬的规则",
+        "DFM 类问题要给厂家的工艺能力参数（最小线宽/孔距），否则回答只能是「depends on your fab」"
+      ],
+      "title_style": "前缀 + 板子用途，例如「[Review Request] 4-layer ESP32-C6 sensor node, first 4L design」。",
+      "killer_mistake": "标题写 Review 实际是晒自家板厂服务——此版 mod 会直接删帖并封禁，不做警告。"
+    },
+    "r/AskEngineers": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "banned",
+      "format_norms": [
+        "必须挂专业领域 flair（Mechanical / Electrical / Civil / Software），无 flair 会被 AutoMod 移除",
+        "问题要写成可讨论的工程判断，例如「铝件 6061 在 120°C 长期工作要不要降额」，而不是「帮我算一下」",
+        "职业规划、简历、薪资类问题被分流到专门的 weekly career thread，主版发会被删",
+        "所有推广与问卷招募一律禁止，学术问卷也需 mod 预审"
+      ],
+      "title_style": "领域 + 具体工程两难，例如「Is 6061-T6 safe at 120°C continuous for a pressure housing?」。",
+      "killer_mistake": "发「我们是 startup，想请教工程师怎么看这个产品」——被识别为市场调研/推广，是此版封禁率最高的类型。"
+    },
+    "r/netsec": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "只接受技术性强的内容：漏洞分析、PoC、攻击面研究，新闻转载与「安全意识」内容会被删",
+        "工具/项目帖必须说明适用场景与限制，纯「我写了个扫描器」的推广会被移除",
+        "披露未修复漏洞需遵守 responsible disclosure，涉及真实目标的帖子会被锁",
+        "标题必须能看出技术对象（CVE 号、协议、产品名），标题党会被踩到负分"
+      ],
+      "title_style": "技术摘要式，例如「CVE-2024-XXXX: auth bypass in <product> via JWT alg confusion」。",
+      "killer_mistake": "把公司博客/产品落地页当「研究」发——此版用户会立刻指出没有技术细节，mod 按 blogspam 处理。"
+    },
+    "r/cybersecurity": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "mixed",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "「怎么入行/考什么证」这类问题必须发在 weekly mentorship thread，单独开帖会被删",
+        "行业新闻可以发，但要在正文给出自己的观点，纯转链接视为低质量",
+        "vendor 内容需明确披露身份，伪装成用户的软文被扒出后会长期被 ban",
+        "薪资讨论集中在固定帖子，散帖会被合并"
+      ],
+      "title_style": "行业议题式，例如「Why are SOC teams still hiring on cert count instead of lab work?」。",
+      "killer_mistake": "用「求建议」包装自家培训课程或招聘——此版对 career-spam 有专门过滤，账号权重会被清零。"
+    },
+    "r/programming": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "banned",
+      "format_norms": [
+        "禁止直接发自己的博客/项目链接，链接只能出现在评论里，正文必须是可讨论的观点（这是最著名的版规）",
+        "「我做了个 X」类帖子属于被禁内容，应去 r/SideProject 或 r/coolgithubprojects",
+        "提问类帖子被要求去 r/learnprogramming，主版只留讨论型内容",
+        "标题必须自带论点，例如「为什么 X 语言的可读性争论其实是在争团队规模」，纯链接标题会被移除"
+      ],
+      "title_style": "带观点的完整句子，常含反直觉判断，例如「Most 'clean code' advice is just team-size advice」。",
+      "killer_mistake": "把自己的开源项目当帖子正文发——版规第 1 条就禁 self-promotion，第一次就删，重复会 ban。"
+    },
+    "r/rust": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "crate 发布帖需写清用途、与同类 crate 的差异、MSRV，纯「我的 crate 上线了」会被当低质量",
+        "「为什么 borrow checker 不让我这么写」类问题要先给最小可复现代码（ playground 链接最佳）",
+        "招聘只在每月的 who's hiring 帖，单独发被删",
+        "「Rust 会不会取代 C++」这类口水题会被 mod 合并或锁帖"
+      ],
+      "title_style": "crate 名或错误信息直引，例如「announcing `jsonl-stream` 0.3 — zero-copy line reader, MSRV 1.75」。",
+      "killer_mistake": "把「用 Rust 重写了 XX，快 3 倍」当标题却不给 benchmark 方法和硬件环境——此版会立刻索要 criterion 输出，拿不出就被判定为营销。"
+    },
+    "r/LocalLLaMA": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "任何模型/量化对比必须给硬件（显存、卡型号）、量化格式（GGUF Q4_K_M / EXL2 4.0bpw）、采样参数，缺一项就会被要求补测",
+        "「哪个模型最好」属于被禁的低质量问题，版规要求给出具体任务与评测方法",
+        "发布新模型/微调需附评测表（MMLU/IFEval 或自建任务）与许可说明",
+        "宣称「比 GPT-4 强」而没有可复现 log 的帖子会被踩到隐藏"
+      ],
+      "title_style": "模型名 + 版本 + 结论，例如「Qwen2.5-32B Q4_K_M on 24GB: 38 tok/s, beats 70B on code」。",
+      "killer_mistake": "发 benchmark 图但不说是自测还是引用、也不给提示词——这是此版最常被举报的「benchmark spam」。"
+    },
+    "r/selfhosted": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "推广自己的项目必须挂 [Self-Promotion] 或对应 flair 并在正文说明是否收费/开源许可",
+        "「我的 homelab 仪表盘」类帖子要写清技术栈（Proxmox/Docker/反向代理）而不是只发截图",
+        "要求「有没有 X 的自托管替代」前需先说明已试过哪些，重复提问会被指向 awesome-selfhosted",
+        "涉及数据备份的分享要提 RPO/RTO 和 3-2-1 策略，社区很吃这套细节"
+      ],
+      "title_style": "项目名 + 定位，例如「[Self-Promotion] Slurp 0.4 — RSS-to-Podcast, single binary, MIT」。",
+      "killer_mistake": "把 SaaS 产品包装成「自托管」发进来——版规明确要求真正可自部署，闭源云服务会被 mod 判定为广告。"
+    },
+    "r/homelab": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "mixed",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "Labporn 类帖子必须配详细清单（机箱、CPU、内存、功耗、噪音），只有一张漂亮机柜照会被 mod 要求补细节",
+        "「这配置值不值」需给出用途和预算，否则回答只有「depends」",
+        "电费/噪音是此版核心关切，写「整机 idle 45W」比写「很省电」有用得多",
+        "硬件促销帖要发在指定 deal 帖，散帖被删"
+      ],
+      "title_style": "规格罗列式，例如「R730xd + 128GB, 62W idle: 3-year cost breakdown」。",
+      "killer_mistake": "发「看我的机房」但型号全是「某宝买的」——此版要求可复现的硬件清单，含糊其辞会被当水文。"
+    },
+    "r/raspberry_pi": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "mixed",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "必须与树莓派直接相关，用 ESP32/Arduino 做的项目会被移除并提示去对应版",
+        "提问需给型号（Pi 4B 4GB / Pi 5 8GB）、系统镜像版本、供电规格，缺一不可",
+        "「Pi 5 要不要买」这类选购帖被引导到 weekly 或 wiki",
+        "项目帖最好有视频成品演示，此版对「跑起来了」的证据要求很高"
+      ],
+      "title_style": "成果 + 硬件版本，例如「Pi 5 + Hailo-8: 30fps object detection in a birdhouse」。",
+      "killer_mistake": "把「树莓派同款替代板」的带货链接发进来——版规只谈官方 Pi 生态，替代板推广会被删帖。"
+    },
+    "r/stm32": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "medium",
+      "self_promo": "restricted",
+      "format_norms": [
+        "必须写具体型号（F103C8T6 / F411 / H743）与开发环境（CubeIDE / CubeMX 版本 / 裸机 or HAL）",
+        "贴代码请用代码块并附上相关寄存器或 CubeMX 配置截图，只说「HAL 不工作」无法回答",
+        "时钟树、DMA、低功耗问题是此版高频主题，给出 RCC 配置能大幅提高回复率",
+        "开发板/调试器推广需有技术内容，纯店铺链接会被删"
+      ],
+      "title_style": "外设 + 现象，例如「STM32F411 SPI2 + DMA hangs only on second transfer」。",
+      "killer_mistake": "问「STM32 入门买哪块板」——已有固定 wiki 与置顶帖，重复发会被锁。"
+    },
+    "r/nrf52": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "medium",
+      "self_promo": "restricted",
+      "format_norms": [
+        "小版，提问必须精确到芯片（nRF52832 / nRF52840 / nRF54L15）与 SDK 版本（nRF5 SDK 17.1 / nRF Connect SDK 2.x）",
+        "蓝牙协议栈问题要给连接参数、广播包 hex、抓包（nRF Sniffer）片段",
+        "低功耗数据（System ON idle 电流、广播间隔）是此版最受认可的硬指标",
+        "商业模组推广通常被容忍但需要有实测数据，纯广告帖会被 mod 清掉"
+      ],
+      "title_style": "芯片 + 协议层现象，例如「nRF52840 + NCS 2.6: connection drops after 30s with 7.5ms interval」。",
+      "killer_mistake": "在 nRF5 SDK（老）与 nRF Connect SDK（Zephyr）之间混用术语——会被立刻要求说清是哪个 SDK，否则没人愿意猜。"
+    },
+    "r/SideProject": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "mixed",
+      "moderation": "loose",
+      "self_promo": "allowed",
+      "format_norms": [
+        "允许直接推广，但帖子要写「解决什么问题 + 谁会用 + 链接」，只有一个链接的帖子会被踩",
+        "标题里带具体数字（做了多久、几个用户、省了多少时间）比形容词更能拿到点击",
+        "可以发 build-in-public 进展与收入截图，这类内容在此版是正向的",
+        "被问「和 XX 有什么不同」时要能当场回答，答不上会被当套壳"
+      ],
+      "title_style": "第一人称 + 成果，例如「I built a CLI that turns my lab notes into a searchable wiki — 3 weeks, 40 users」。",
+      "killer_mistake": "用「求反馈」当标题但产品还在 waitlist 阶段且无截图——此版对「空壳落地页」极度反感，会被公开嘲讽。"
+    },
+    "r/robotics": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "medium",
+      "self_promo": "restricted",
+      "format_norms": [
+        "项目帖必须有运动视频，静态照片无法证明机器人真的能动，这是此版的默认期待",
+        "要说明感知/控制栈（ROS 2 版本、SLAM 方案、电机与驱动型号），只说「我做了个机器人」信息量不足",
+        "学术论文分享需附一句话说明工程可用性，纯 arXiv 链接会被忽略",
+        "商业产品帖需有技术拆解，纯宣传会被 mod 视为广告"
+      ],
+      "title_style": "平台 + 能力 + 指标，例如「Diff-drive rover, ROS 2 Jazzy, 0.4 m/s on 12° slope」。",
+      "killer_mistake": "发「招聘机器人工程师/接外包」——版规禁止招聘与商业外包，帖子会被直接移除。"
+    },
+    "r/homeassistant": {
+      "type": "subreddit",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "mixed",
+      "moderation": "medium",
+      "self_promo": "restricted",
+      "format_norms": [
+        "分享自动化必须贴 YAML 或 blueprint，只发仪表盘截图会被要求「share the config」",
+        "提问要说明 HA 版本、集成名称、相关日志，泛泛的「自动化不触发」很难得到有效回答",
+        "「我的仪表盘」类帖子需要说明用的卡片（Mushroom / Bubble Card）与主题",
+        "插件/自定义集成推广需开源或明确许可，闭源付费项会被质疑"
+      ],
+      "title_style": "功能 + 实现方式，例如「Presence-based heating with a 5-min debounce, blueprint included」。",
+      "killer_mistake": "把「智能家居安装服务」当帖子发——此版禁商业服务推广，且用户群以 DIY 为主，反感外包。"
+    },
+    "Hacker News": {
+      "type": "forum",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "Show HN 必须能直接试用（无需注册/等待名单/销售联系），否则会被 flag 并在评论里被点名",
+        "标题必须朴素陈述事实，禁「revolutionary」「10x」等营销词，也不能全大写或加感叹号",
+        "帖子发出后前 30 分钟的评论质量决定排名，作者应在评论区主动交代技术取舍而不是推销",
+        "Ask HN 适合开放式经验讨论，纯引流到自家博客的帖子会被当作 self-promotion 降权"
+      ],
+      "title_style": "极简事实句：Show HN: <name> – <one-line what it does>，例如「Show HN: A 12µA ESP32 logger – runs a year on AA cells」。",
+      "killer_mistake": "用 Show HN 发一个只有落地页和邮件订阅的产品——HN 社区会当场核验并公开批评，帖子会被 flag 掉，账号信誉受损。"
+    },
+    "X/Twitter": {
+      "type": "social",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "mixed",
+      "moderation": "loose",
+      "self_promo": "allowed",
+      "format_norms": [
+        "单条推文要能独立成立，配图/短视频/GIF 的互动率远高于纯文字，硬件内容尤其吃实物图",
+        "长内容用 thread，第一条必须给出结论和钩子，否则没人展开",
+        "技术帖带实测数字（功耗、频率、耗时）比「很酷」类表述传播更广",
+        "外部链接会显著降低推荐权重，常见做法是把链接放首条回复",
+        "发布后前 15 分钟的自评论（补充细节 + 链接）是常规操作，不算违规"
+      ],
+      "title_style": "无标题，首句即钩子：一句话结论 + 数字，例如「12µA idle on an ESP32-C6. Here's the 4 lines that did it:」。",
+      "killer_mistake": "整条推文只有「Check out my new project 👇」加链接——算法降权加用户反感，几乎必然零互动。"
+    },
+    "Indie Hackers": {
+      "type": "forum",
+      "region": "foreign",
+      "language": "en",
+      "audience_level": "mixed",
+      "moderation": "medium",
+      "self_promo": "allowed",
+      "format_norms": [
+        "里程碑与收入拆解（MRR、获客渠道、转化率）是此站最受认可的内容形式，必须给真实数字",
+        "产品发布帖要写「做什么 + 给谁 + 定价 + 当前阶段」，缺定价会被反复追问",
+        "纯「求 upvote」或转载 Product Hunt 链接的帖子基本无人回应",
+        "提问帖应包含自己已尝试的动作与结果，空泛的「怎么找用户」会被忽略"
+      ],
+      "title_style": "数字 + 时间 + 结论，例如「$0 → $1.2k MRR in 5 months selling a $29 CLI tool to embedded devs」。",
+      "killer_mistake": "编造或模糊化收入数据——此站用户会翻你的落地页和评论历史核对，被拆穿后信任度难以恢复。"
+    },
+    "小红书": {
+      "type": "social",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "mass",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "封面图决定点击率，硬件/数码内容用「实物特写 + 手写标注」的封面比官方渲染图更吃香",
+        "标题控制在 20 字内并带数字或身份标签，例如「3 天做出能用的桌面小屏」，正文首行必须给结论或钩子",
+        "正文里不能出现外链和明显的引流联系方式，写「私信我」也可能被限流，通常改为评论区互动",
+        "话题标签 3–6 个，混搭 1 个大词（#数码）与 2–3 个长尾词（#ESP32 项目）",
+        "笔记正文分段短、多换行，纯长段落会被判定为可读性差而降低推荐"
+      ],
+      "title_style": "口语化 + 数字/身份，例如「打工人 0 基础做了个桌面天气屏，成本 89」。",
+      "killer_mistake": "在正文或图里放微信号、二维码或「加群」字样——这是小红书最直接触发限流/禁言的红线，笔记会被折叠不给推荐。"
+    },
+    "抖音": {
+      "type": "video",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "mass",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "前 3 秒必须给出结果或冲突（成品亮起、机器动起来），铺垫超过 3 秒基本留不住人",
+        "全程需要口播或大字幕，纯背景音乐 + 操作画面的完播率极低",
+        "时长控制在 30–60 秒最利于完播率，硬件项目常剪成「翻车 → 修复 → 成品」三段",
+        "简介和评论区不能直接写微信/淘宝，导流要用主页或私信话术，硬导流会限流",
+        "发布带 2–3 个话题，其中一个是垂类大话题（#电子制作 #DIY），能进对应流量池"
+      ],
+      "title_style": "口播式短句 + 悬念，例如「89 块做出这个，室友以为我买了成品」。",
+      "killer_mistake": "把 B 站横屏长视频直接搬过来——上下黑边、节奏拖沓，完播率和推荐量会断崖式下跌。"
+    },
+    "B站": {
+      "type": "video",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "mixed",
+      "moderation": "medium",
+      "self_promo": "restricted",
+      "format_norms": [
+        "硬核技术内容（焊接、PCB 打样、逆向分析）有稳定受众，但必须配分 P 或章节标记，否则弹幕会抱怨「找不到重点」",
+        "封面 + 标题的组合决定推荐量，标题可适度夸张但要与内容对得上，货不对板会被弹幕点名",
+        "简介区要列 BOM、代码仓库、时间轴，这是技术区观众的默认期待",
+        "视频结尾的「三连」引导要自然，硬广口播会被观众在评论区拆台",
+        "稿件带「原创」声明并在简介注明素材来源，搬运会被下架并扣信用分"
+      ],
+      "title_style": "技术点 + 结果 + 情绪，例如「用 20 块钱的芯片做了个能跑 AI 的摄像头，结果有点意外」。",
+      "killer_mistake": "标题写「手把手教你」但视频里跳过关键步骤——B 站技术区观众会逐帧挑错并在评论区置顶打脸，直接影响后续推荐。"
+    },
+    "知乎": {
+      "type": "forum",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "mixed",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "以回答形式分发效果最好，硬发文章（专栏）曝光远低于回答热门问题",
+        "开头两句必须给出结论或反常识判断，知乎读者对「先铺垫背景」极度不耐烦",
+        "长文需要分节小标题 + 数据/图表，纯叙述性长段落会被折叠或直接划走",
+        "站内外链受限，通常用「文末放公众号同名」或卡片形式，正文硬贴链接会被限流",
+        "带真实数据（实测功耗、成本、跑分）的回答更容易被推荐到「专业」流量池"
+      ],
+      "title_style": "沿用提问句式或结论式，例如「如何评价用 ESP32 做的低功耗气象站？实测数据说话」。",
+      "killer_mistake": "答非所问地往热门问题下塞自家产品介绍——知乎有专门的营销识别，轻则回答被折叠，重则账号被降权。"
+    },
+    "掘金": {
+      "type": "blog-platform",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "hardcore",
+      "moderation": "medium",
+      "self_promo": "restricted",
+      "format_norms": [
+        "必须是 Markdown 技术文，代码块要标语言并可直接运行，纯概念翻译文很难上首页",
+        "发布时选「原创」并添加 3–5 个准确标签（如 ESP32、嵌入式、C++），标签错会影响流量池",
+        "标题偏好「问题 + 解决方案」结构，例如「ESP32 深睡唤醒丢数据？三个排查点」",
+        "文章里带可复现的仓库或 demo 链接加分，纯理论长文容易被判为「水文」",
+        "首发在掘金可参加原创激励，但同时全平台同步会被判定为非首发，失去推荐位"
+      ],
+      "title_style": "技术关键词 + 痛点问句，例如「ESP-IDF 下 BLE 配网失败的 4 个真实原因」。",
+      "killer_mistake": "把公众号软文（大量产品截图 + 无代码）搬过来——掘金社区会直接在评论区质疑，且「水文」标签会影响账号后续推荐。"
+    },
+    "微信公众号": {
+      "type": "blog-platform",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "mixed",
+      "moderation": "strict",
+      "self_promo": "allowed",
+      "format_norms": [
+        "标题上限 64 字但真正有效的是前 15 字，朋友圈转发时只显示这部分",
+        "首图比例 2.35:1（900×383），封面糊或带大量文字会显著降低打开率",
+        "正文不能放外部链接（除白名单），导流靠「阅读原文」或文末二维码",
+        "排版要用固定样式（字号 15–16px、段间距、重点色），纯粘贴文本的阅读完成率很低",
+        "发布后 48 小时内的「在看/转发」决定是否进入推荐流，常在文末设置互动钩子"
+      ],
+      "title_style": "利益点前置 + 悬念，例如「我们把功耗压到 12µA，只改了这 4 行代码」。",
+      "killer_mistake": "标题用「震惊/速看/删前速转」这类诱导词——微信会判定为标题党并限流，多次违规会关闭推荐流量。"
+    },
+    "微博": {
+      "type": "social",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "mass",
+      "moderation": "strict",
+      "self_promo": "allowed",
+      "format_norms": [
+        "正文控制在 140 字内，带话题 #话题# 才能进入对应超话/热搜流量池",
+        "配图为九宫格或 1 张大图效果最好，图文不符会被限流",
+        "借热搜话题时必须在正文前两句就与话题建立关联，硬蹭会被举报",
+        "转发抽奖能快速起量，但需遵守平台抽奖规则（公示、开奖工具），否则账号受限",
+        "带外链的微博推荐权重明显下降，长内容通常用「长微博」或图片承载"
+      ],
+      "title_style": "无标题，首句即结论 + 话题标签，例如「#电子DIY# 12µA 的 ESP32 记录仪，一节 5 号电池跑一年」。",
+      "killer_mistake": "在评论区刷自己的淘宝/微信——微博对站外导流检测很严，容易被限流甚至禁言 7 天。"
+    },
+    "V2EX": {
+      "type": "forum",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "hardcore",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "发帖必须选对节点（如 /go/embedded、/go/create、/go/ideas），节点错会被移动甚至删除",
+        "标题禁止加【】、禁止写「推广」「广告」，也禁止全角符号堆砌，会被判为低质量",
+        "推广自己的产品只能发在「分享创造」节点，且需说明是什么、解决什么问题、是否收费",
+        "「求推荐/求比较」类帖子要给预算和用途，否则回复只有「自己搜」",
+        "涉及邀请码、返利的帖子会被打上标记，社区对此非常敏感"
+      ],
+      "title_style": "朴素陈述，例如「做了个把串口日志转成网页的工具，开源，求拍砖」。",
+      "killer_mistake": "在非「分享创造」节点发产品链接，或用「福利/免费送」当标题导流——V2EX 用户会当场点踩并 @admin，帖子很快被下沉。"
+    },
+    "少数派": {
+      "type": "blog-platform",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "mixed",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "以「投稿 + 编辑审核」为主，文章需要完整体验闭环（背景 → 过程 → 结论），碎片化短帖不适合",
+        "必须原创首发，图片需清晰且带说明文字，纯截图堆砌会被退稿",
+        "标题偏好「效率/方法论/实测」视角，例如「我用一块开发板把书桌改成自动工位」",
+        "产品推广需明确披露利益关系，软文被识别后会被下架并影响作者信用",
+        "文章结构要有小标题与目录，长文阅读体验是编辑重点审核项"
+      ],
+      "title_style": "场景 + 方法 + 结果，例如「用一块 30 元的板子，把老台灯改成感应的」。",
+      "killer_mistake": "一稿多投且未标注——少数派要求首发授权，被发现同步在其他平台会直接拒稿。"
+    },
+    "即刻": {
+      "type": "social",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "mixed",
+      "moderation": "medium",
+      "self_promo": "allowed",
+      "format_norms": [
+        "以短动态为主，1–3 句话 + 图/链接，长文需要拆成多条或放到圈子里",
+        "发在对应「圈子」（如「一起做产品」「数码爱好者」）比发在个人主页曝光高得多",
+        "产品冷启动常在这里做「内测招募」，需要给出明确的名额与体验路径",
+        "带真实过程的「翻车记录」比成品炫耀互动更好，社区氛围偏轻松"
+      ],
+      "title_style": "无标题，第一句就是动态本身，例如「第 7 版外壳终于不烫手了，附对比图」。",
+      "killer_mistake": "连续多条发同一产品链接刷屏——即刻对重复推广很敏感，容易被圈子管理员移除并拉黑。"
+    },
+    "什么值得买": {
+      "type": "forum",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "mass",
+      "moderation": "strict",
+      "self_promo": "restricted",
+      "format_norms": [
+        "爆料必须给商品链接、到手价、可用券与历史低价对比，缺价格要素会被驳回",
+        "晒单/评测需要真实购买凭证和实拍图，厂商送测必须声明来源",
+        "标题要含品牌型号与价格，例如「XX 牌 65W 氮化镓 89 元到手」，模糊标题拿不到推荐",
+        "原创长文（开箱 → 使用 → 优缺点）更容易被评为「值」，纯参数罗列会被划走",
+        "站内禁止放自己的返利链接与非官方渠道，违规会被封号"
+      ],
+      "title_style": "品牌 + 型号 + 价格 + 判断，例如「绿联 65W 氮化镓 89 到手，比上次低 20」。",
+      "killer_mistake": "把没有真实购买记录的「好价」发上来赚佣金——值得买有专门的价格与订单核查，判定为虚假爆料会永久封禁爆料权限。"
+    },
+    "百度贴吧": {
+      "type": "forum",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "mixed",
+      "moderation": "loose",
+      "self_promo": "restricted",
+      "format_norms": [
+        "每个吧有自己的吧规，发帖前必须看置顶吧规，违规帖会被吧务直接删除并可能封禁",
+        "标题通常带【求助】【教程】等方括号前缀，这是贴吧长期形成的阅读习惯",
+        "一楼（楼主首楼）不要放外链，容易被系统秒删，链接常放在回复楼层",
+        "涉及型号选择的问题建议附预算，吧内老用户对「伸手党」态度不友好",
+        "同一内容多吧重复发会被判定为刷帖，触发系统删帖"
+      ],
+      "title_style": "方括号分类 + 简短诉求，例如「【求助】ESP32 烧录一直 connecting 怎么解决」。",
+      "killer_mistake": "直接在主楼贴淘宝店铺链接或二维码——贴吧广告过滤极严，不仅删帖还可能整号限权。"
+    },
+    "CSDN": {
+      "type": "blog-platform",
+      "region": "domestic",
+      "language": "zh",
+      "audience_level": "mixed",
+      "moderation": "loose",
+      "self_promo": "allowed",
+      "format_norms": [
+        "标题要堆叠可搜索关键词（技术栈 + 报错原文 + 解决方案），SEO 是主要流量来源",
+        "文章需勾选「原创」声明，未标注原创会被判定抄袭并扣分",
+        "代码块、报错日志、步骤编号是标配，纯文字讲解在站内几乎无阅读量",
+        "开头加「问题现象 → 原因 → 解决」结构，符合站内读者的检索式阅读习惯",
+        "付费专栏/VIP 内容会显著降低口碑，社区对「付费墙截断关键步骤」反感强烈"
+      ],
+      "title_style": "关键词串联式，例如「ESP32 ESP-IDF 编译报错 ninja: error 解决方法（2024 实测）」。",
+      "killer_mistake": "把关键解决步骤放进 VIP 付费墙——读者会在评论区大量差评，且站内搜索排名会因完读率低而下降。"
+    }
+  }
+}
