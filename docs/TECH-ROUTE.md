@@ -99,6 +99,10 @@ EVIDENCE: 原文里最像 AI 的片段（逐字引用）
 
 ## 6. 算力：本机 CPU vs 远端 GPU 中转（embed_relay）
 
+> 本仓库有意把**向量化从本机显卡依赖里抽离**：用**云算力方案**做**端口投递**（embed_relay：
+> GPU 机主动出站建隧道，云端只暴露一个带 Key 的入口），调用方不需要显卡；
+> 用户也可按自身电脑情况退回本机 Ollama（CPU/GPU 都行）。两条路只差 `EMBED_BASE` / `EMBED_KEY`。
+
 ### 6.1 为什么
 
 - 本机无 NVIDIA GPU，Ollama 走 CPU：bge-m3 约 **77–100 ms/条**，20000 条约 33 分钟。

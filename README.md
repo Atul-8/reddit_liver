@@ -87,7 +87,7 @@ post JSON
 | 依赖 | 说明 |
 |---|---|
 | Python 3.10+ | 只用标准库（`urllib` / `json` 等），**不需要 pip install** |
-| Ollama + `bge-m3` | 嵌入模型，OpenAI 兼容 `http://127.0.0.1:11434/v1`；先 `ollama serve` + `ollama pull bge-m3` |
+| 嵌入（bge-m3） | **向量化已从「本机显卡依赖」解耦**：本仓库采用**云算力方案**——GPU 机出站隧道 + 云端端口投递（`embed_relay`，见 [TECH-ROUTE §6](docs/TECH-ROUTE.md)），调用方只填 `EMBED_BASE` / `EMBED_KEY`，本机不需要显卡。也可以退回本机 Ollama（`http://127.0.0.1:11434/v1`，`ollama serve` + `ollama pull bge-m3`）。**用户按自身电脑情况二选一** |
 | Chat LLM | OpenAI 兼容 `/chat/completions`：`CHAT_BASE` / `CHAT_KEY` / `CHAT_MODEL`（推荐 DeepSeek 官方 `deepseek-flash`；`CHAT_MAX_TOKENS>=2000`） |
 | 人才库 | **独立仓库** [`persona-library`](https://github.com/Atul-8/persona-library)（Gitee 镜像 `https://gitee.com/waterguy/persona-library`）→ 克隆到 `../persona-library`，`PERSONA_DIR` 指向它的 `references/` |
 | 网络 | LLM API 需要外网；GitHub 拉取可用代理（见排障） |
@@ -110,7 +110,11 @@ git clone https://github.com/Atul-8/reddit_liver.git
 git clone https://github.com/Atul-8/persona-library.git
 cd reddit_liver
 
-# 2) 嵌入模型
+# 2) 嵌入：按电脑情况二选一（向量化不绑定本机显卡）
+#   A. 云算力方案（推荐，无需本地显卡）：embed_relay 中转，在 .env 里设
+#      EMBED_BASE=http://<relay-host>/embed/v1    EMBED_KEY=<relay key>
+#      部署与接入见 docs/TECH-ROUTE.md §6
+#   B. 本机 Ollama（有显卡或只想本地跑）
 ollama pull bge-m3
 ollama serve            # 常驻，默认 127.0.0.1:11434
 
