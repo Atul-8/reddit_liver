@@ -1,0 +1,29 @@
+I gave my Muse an ESP32 robot body it can drive itself
+
+My Muse has a body now: a Seeed Studio XIAO ESP32-S3 robot kit running a Muse Gadgets firmware. The board exposes 8 atomic commands and a manifest; Muse reads the manifest and writes the control loop itself.
+
+Hardware: XIAO ESP32-S3 (8 MB octal PSRAM), two encoder wheels, two servo arms, an LSM6DS3TR-C IMU at 0x6A; 85 mm wheelbase, 34 mm wheels, ~0.35 m/s at full throttle.
+
+The commands: car.wheel_left / car.wheel_right (-100..100), car.hand_left / car.hand_right (0..180), car.stop, car.sensors, car.manifest, car.sequence. No trajectory solving in firmware.
+
+car.sequence exists because a cloud round trip is hundreds of ms: "wheel 60, wait 400 ms, wheel 0" from the brain stops late by whatever the network costs. So the step list runs on the board in one round trip:
+
+```json
+[
+  {"ms": 400, "wheel": [60, 60], "hand_left": 90},
+  {"ms": 400, "hand_left": 150},
+  {"ms": 400, "hand_left": 90, "wheel": [0, 0]}
+]
+```
+
+Omitted channels keep their value, so the arm waves while the wheels roll. Optional {"repeat": N} (1..10); up to 32 base steps, 256 after repeat, 10 s per step, 30 s total; one bad step rejects the whole command. Ticks: 20 ms GPTimer alarm; the ISR only timestamps and wakes a worker.
+
+Firmware-enforced safety: parameter clamps, a 5 s wheel watchdog (sequence steps feed it), wheels zeroed when a sequence ends, servos full speed with no ramp. car.sensors returns IMU accel + gyro (bias removed), encoder counts/s and totals, uptime; the board never closes a loop on them.
+
+The longest part was the proxy. The gadget must reach api.muse.ai and hatch-api.meta.ai; TUN was broken on my PC (fake-ip made ping and TCP look alive), and the SDK only stores an HTTP proxy for a known SSID, which a failed pairing drops. So the firmware pre-registers SSID + proxy at boot (wifi_known_remember + wifi_known_set_proxy): 2.4 GHz hotspot, Clash at 192.168.137.1:7890. Boot log: car.netcfg: preregistered ... ok=1, then wifi=up -> ws=up. Details: car-app/docs/CN-PROXY-SETUP.md.
+
+Build: ESP-IDF v6.1.1 (SDK says v6.0.3). Host tests (manifest, sensor math, sequence, watchdog) compile with plain gcc and pass with no hardware. Wi-Fi/proxy live in gitignored xiao_car_netcfg.h; the SDK token comes via MUSE_SDK_TOKEN_FRAGMENT.
+
+Code: https://github.com/Atul-8/muse-car-for-seeedstudio-xiao-robot-kit — MIT for car-app/ and tools-xiao/; the vendored Meta SDK stays Apache-2.0.
+
+If you've built a Muse Gadgets gadget or wired an agent into a robot, where did you put the firmware boundary?
