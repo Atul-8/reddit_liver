@@ -4,8 +4,8 @@
 
 | 平台 | 地址 |
 |---|---|
-| GitHub | https://github.com/Atul-8/persona-library （私有） |
-| Gitee | https://gitee.com/waterguy/persona-library （私有） |
+| GitHub | https://github.com/Atul-8/persona-library （公开） |
+| Gitee | https://gitee.com/waterguy/persona-library （镜像） |
 
 ## 内容
 

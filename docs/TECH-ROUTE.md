@@ -19,8 +19,8 @@
 
 | 仓库 | 角色 | 状态 |
 |---|---|---|
-| `reddit_liver`（本仓库，私有） | 评分流水线 + 技能 + 报告 | 活跃 |
-| `persona-library`（`../persona-library`，私有） | 20000 主库 / 6000 IoT 库 / **6000 AI 警察库** | 已建好，只读引用 |
+| `reddit_liver`（本仓库） | 评分流水线 + 技能 + 报告 | 活跃 |
+| `persona-library`（`../persona-library`，公开） | 20000 主库 / 6000 IoT 库 / **6000 AI 警察库** | 已建好，只读引用 |
 | `embed_relay`（私有） | 把 GPU 节点的 embedding 算力挂到公网入口（frp + nginx） | 已上线、已验证 |
 | `thread-power-lab`（公开） | 被评分的项目本体（XIAO ESP32-C5 功耗实验） | 只读引用 |
 

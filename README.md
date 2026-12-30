@@ -89,7 +89,7 @@ post JSON
 | Python 3.10+ | 只用标准库（`urllib` / `json` 等），**不需要 pip install** |
 | 嵌入（bge-m3） | **向量化已从「本机显卡依赖」解耦**：本仓库采用**云算力方案**——GPU 机出站隧道 + 云端端口投递（`embed_relay`，见 [TECH-ROUTE §6](docs/TECH-ROUTE.md)），调用方只填 `EMBED_BASE` / `EMBED_KEY`，本机不需要显卡。也可以退回本机 Ollama（`http://127.0.0.1:11434/v1`，`ollama serve` + `ollama pull bge-m3`）。**用户按自身电脑情况二选一** |
 | Chat LLM | OpenAI 兼容 `/chat/completions`：`CHAT_BASE` / `CHAT_KEY` / `CHAT_MODEL`（推荐 DeepSeek 官方 `deepseek-flash`；`CHAT_MAX_TOKENS>=2000`） |
-| 人才库 | **内置样例随仓库走**：`references/persona-sample.json`（200 人）+ `persona-sample-ai-police.json`（80 警察），开箱即跑；**全量库在独立私有仓库** [`persona-library`](https://github.com/Atul-8/persona-library)（需权限）→ 克隆到 `../persona-library`，`PERSONA_DIR` 指向它的 `references/` |
+| 人才库 | **内置样例随仓库走**：`references/persona-sample.json`（200 人）+ `persona-sample-ai-police.json`（80 警察），开箱即跑；**全量库在独立仓库** [`persona-library`](https://github.com/Atul-8/persona-library)（已开源）→ 克隆到 `../persona-library`，`PERSONA_DIR` 指向它的 `references/` |
 | 网络 | LLM API 需要外网；GitHub 拉取可用代理（见排障） |
 
 **人才库**（不放进本仓库，体积大且独立演进）：
@@ -135,7 +135,7 @@ python scripts/score_post.py --post posts/thread-power.json
 
 ### 跑全量 20,000 人（可选）
 
-全量人才库在**独立仓库**（私有，需权限）：`git clone <persona-library> ../persona-library`，
+全量人才库在**独立仓库**（已开源）：`git clone https://github.com/Atul-8/persona-library.git ../persona-library`，
 然后 `.env` 里改三行：
 
 ```dotenv
