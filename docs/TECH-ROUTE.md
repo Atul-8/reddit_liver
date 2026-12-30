@@ -209,3 +209,8 @@ hardware tinkerer 77%）；谁无感 = 手上跑别的项目的人（ROS2/QMK/mo
 | 中转架构、部署、验证、排障 | `embed_relay` 仓库 `README.md` + `docs/DEPLOY.md` |
 | 实际评分报告 | 本地 `out/post_report_thread_power_c5.md`（`out/` 不入库；分数汇总见 §8） |
 | 踩坑与错误卡 | 本文 §9（含 ERR-002 / ERR-003 摘要） |
+
+---
+
+许可：本仓库自有代码与文档为 **Apache License 2.0**（[LICENSE](../LICENSE)、[NOTICE](../NOTICE)）；
+`persona-library` 同为 Apache-2.0；论文文本归原作者所有（arXiv 许可），不在 Apache-2.0 覆盖范围内。

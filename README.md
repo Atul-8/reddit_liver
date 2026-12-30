@@ -11,6 +11,8 @@
 > **技术路线总览：[docs/TECH-ROUTE.md](docs/TECH-ROUTE.md)** —— 写稿 → AI 味门禁 →
 > 双维度评分 → 人群画像；含远端 GPU 嵌入中转（embed_relay）、全量 20000 人跑法、
 > 实测结果、踩坑与文档地图。
+>
+> **License: Apache-2.0** · 人才库 [persona-library](https://github.com/Atul-8/persona-library) 同为 Apache-2.0。
 
 ---
 
@@ -277,3 +279,13 @@ python scripts/smoke_e2e.py    # SMOKE TEST PASSED
   本仓库 `scripts/ssr.py` 按论文公开公式独立重实现，**未复制其代码**
 - 人才库仓库：https://github.com/Atul-8/persona-library
 - 合成人物库格式与验收器见 `.agents/skills/persona-lib-gen/`、`docs/PERSONA-LIBRARY.md`
+
+## 13. 许可
+
+本仓库自有代码与文档采用 **Apache License 2.0**（[LICENSE](LICENSE)、[NOTICE](NOTICE)）。
+
+- 论文文本 `LLMs Reproduce … .md`：归原作者所有、遵循 arXiv 许可，不在本仓库 Apache-2.0 覆盖范围内；
+- 官方 SSR 参考实现（Apache-2.0）：`scripts/ssr.py` 按论文公开公式独立重实现，**未复制其代码**；
+- 人才库 [`persona-library`](https://github.com/Atul-8/persona-library)：同为 Apache-2.0；本仓库
+  `references/persona-sample*.json` 为其中的抽样样例。
+
